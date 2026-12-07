@@ -35,7 +35,7 @@ All accounts are created by the idempotent development seed. Use these credentia
 | Student | `student2@aoe.local` | `Student123!` |
 | Student | `student3@aoe.local` | `Student123!` |
 
-The seeded classroom join code is `DEMO01`.
+The seeded classroom join code is `DEMK2ABC` (eight characters, excluding look-alike letters and digits).
 
 ## Commands
 

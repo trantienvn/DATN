@@ -7,6 +7,8 @@ import { env } from '../config/env.js';
 import { errorHandler, notFoundHandler } from '../middlewares/index.js';
 import { authRouter } from '../modules/auth/auth.routes.js';
 import { usersRouter } from '../modules/users/users.routes.js';
+import { classroomsRouter } from '../modules/classrooms/classrooms.routes.js';
+import { enrollmentsRouter } from '../modules/enrollments/enrollments.routes.js';
 import { buildOpenApiDocument } from '../openapi/document.js';
 
 export function createApp() {
@@ -34,6 +36,8 @@ export function createApp() {
 
   app.use('/api/v1/auth', authRouter);
   app.use('/api/v1/users', usersRouter);
+  app.use('/api/v1/classrooms', enrollmentsRouter);
+  app.use('/api/v1/classrooms', classroomsRouter);
 
   app.use(notFoundHandler);
   app.use(errorHandler);

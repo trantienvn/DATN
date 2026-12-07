@@ -1,17 +1,19 @@
 import { Component, computed, input } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { SessionService } from '../core/auth/session.service';
 
 @Component({
   selector: 'app-dashboard-layout',
   standalone: true,
+  imports: [RouterLink],
   template: `
     <div class="shell">
       <aside class="sidebar">
-        <a class="brand" [href]="'/'" aria-label="Trang chủ">
+        <a class="brand" [routerLink]="['/', role().toLowerCase()]" aria-label="Trang chủ">
           <span class="brand-mark">T</span><span>Trắc Nghiệm<span class="brand-dot">.</span></span>
         </a>
         <div class="side-label">KHÔNG GIAN LÀM VIỆC</div>
-        <div class="nav-item active"><span class="nav-icon">⌂</span>Tổng quan</div>
+        <a class="nav-item" routerLink="classrooms"><span class="nav-icon">▦</span>Lớp học</a>
         <div class="side-bottom">
           <div class="user-avatar">{{ initials() }}</div>
           <div class="user-info"><strong>{{ session.user()?.fullName ?? roleLabel() }}</strong><span>{{ roleLabel() }}</span></div>
@@ -20,10 +22,11 @@ import { SessionService } from '../core/auth/session.service';
       </aside>
       <main class="main">
         <header class="topbar">
-          <div class="breadcrumb">{{ roleLabel() }} <span>/</span> Tổng quan</div>
+          <div class="breadcrumb">{{ roleLabel() }} <span>/</span> Lớp học</div>
           <div class="top-actions"><span class="status-dot"></span><span>Hệ thống hoạt động</span></div>
         </header>
         <section class="content">
+          <div class="classroom-link"><span>Lớp học</span><a [routerLink]="['/', role().toLowerCase(), 'classrooms']">Mở danh sách lớp học</a></div>
           <div class="welcome">
             <div><p class="eyebrow">THỨ HAI, 07 THÁNG 12, 2026</p><h1>{{ greeting() }}</h1><p class="subtitle">Chào mừng bạn đến với không gian học tập và khảo thí.</p></div>
             <div class="welcome-art"><span>✦</span><i>✧</i><b>◌</b></div>
@@ -49,8 +52,9 @@ import { SessionService } from '../core/auth/session.service';
       .brand-mark { display:grid; width:32px; height:32px; place-items:center; border-radius:9px; background:#3158d5; color:white; font-size:16px; }
       .brand-dot { color:#4169e1; }
       .side-label { margin:49px 9px 13px; color:#9aa6b8; font-size:9px; font-weight:600; letter-spacing:.12em; }
-      .nav-item { display:flex; align-items:center; gap:11px; padding:11px 12px; border-radius:7px; color:#5b6a82; font-size:12px; }
-      .nav-item.active { background:#eef2ff; color:#3158d5; font-weight:600; }
+      .nav-item { display:flex; align-items:center; gap:11px; margin-top:29px; padding:11px 12px; border-radius:7px; color:#5b6a82; font-size:12px; text-decoration:none; }
+      .nav-item:hover { background:#eef2ff; color:#3158d5; font-weight:600; }
+      .nav-item:focus-visible { outline:3px solid #8aa2ec; outline-offset:2px; }
       .nav-icon { font-size:17px; }
       .side-bottom { display:flex; align-items:center; gap:10px; margin-top:auto; padding:14px 4px 4px; border-top:1px solid #eef0f4; }
       .user-avatar { display:grid; width:33px; height:33px; place-items:center; border-radius:50%; background:#dfe8ff; color:#3158d5; font-size:11px; font-weight:700; }
@@ -63,6 +67,9 @@ import { SessionService } from '../core/auth/session.service';
       .breadcrumb { color:#64738c; font-size:11px; }.breadcrumb span { margin:0 8px; color:#bdc5d2; }
       .top-actions { display:flex; align-items:center; gap:7px; color:#78869a; font-size:10px; }.status-dot { width:7px; height:7px; border-radius:50%; background:#29b887; }
       .content { max-width:1180px; margin:0 auto; padding:36px 40px; }
+      .classroom-link { display:flex; align-items:center; justify-content:space-between; margin:0 0 20px; padding:13px 15px; border:1px solid #e3e8f0; background:#fff; color:#455670; font-size:11px; }
+      .classroom-link a { color:#3158d5; font-weight:600; text-decoration:none; }
+      .classroom-link a:focus-visible { outline:3px solid #8aa2ec; outline-offset:3px; }
       .welcome { position:relative; display:flex; min-height:157px; align-items:center; justify-content:space-between; overflow:hidden; padding:25px 31px; border:1px solid #e4eaf5; border-radius:12px; background:linear-gradient(108deg,#f5f7ff 0%,#eef3ff 57%,#eaf1ff 100%); }
       .eyebrow { margin:0 0 9px; color:#6c7db0; font-size:9px; font-weight:600; letter-spacing:.13em; }
       h1 { margin:0; color:#203456; font-size:24px; letter-spacing:-.04em; }.subtitle { margin:8px 0 0; color:#7c8aa1; font-size:11px; }

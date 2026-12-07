@@ -51,12 +51,13 @@ export class SessionService {
         map(({ data }) => data),
       );
   }
-
+
+
   navigateByRole(role: UserRole): void {
     const destination = {
       ADMIN: '/admin',
-      TEACHER: '/teacher',
-      STUDENT: '/student',
+      TEACHER: '/teacher/classrooms',
+      STUDENT: '/student/classrooms',
     }[role];
     void this.router.navigate([destination]);
   }

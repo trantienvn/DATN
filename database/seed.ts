@@ -74,18 +74,23 @@ async function main() {
     password: 'Student123!',
   });
 
-  const classroom = await prisma.classroom.upsert({
-    where: { joinCode: 'DEMO01' },
-    update: {
-      name: 'Lop Demo CNTT',
-      teacherId: teacher.id,
-    },
-    create: {
-      name: 'Lop Demo CNTT',
-      joinCode: 'DEMO01',
-      teacherId: teacher.id,
-    },
+  const existingClassroom = await prisma.classroom.findFirst({
+    where: { name: 'Lop Demo CNTT', teacherId: teacher.id },
   });
+  const classroom = existingClassroom
+    ? await prisma.classroom.update({
+        where: { id: existingClassroom.id },
+        data: { joinCode: 'DEMK2ABC' },
+      })
+    : await prisma.classroom.upsert({
+        where: { joinCode: 'DEMK2ABC' },
+        update: { name: 'Lop Demo CNTT', teacherId: teacher.id },
+        create: {
+          name: 'Lop Demo CNTT',
+          joinCode: 'DEMK2ABC',
+          teacherId: teacher.id,
+        },
+      });
 
   for (const student of [student1, student2, student3]) {
     await prisma.enrollment.upsert({

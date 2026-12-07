@@ -25,3 +25,10 @@
 ## OpenAPI generation
 
 **Decision:** Use `@asteasolutions/zod-to-openapi` with Zod schemas registered in the API OpenAPI registry; Swagger UI served at `/api/docs`.
+
+## Classroom module details
+
+- Classroom pages are limited to 100 results; omitted `page` and `limit` default to 1 and 20.
+- A chapter without an explicit `orderIndex` is appended after the highest current order.
+- Join codes are case-insensitive on input and canonicalized to uppercase; malformed lengths are validation errors.
+- Classroom list/detail responses reveal the join code to teachers only. Students see class metadata and teacher identity, but no enrollment secret.

@@ -11,6 +11,13 @@ export class UsersService {
     return users.map(toPublicUser);
   }
 
+  async requireActiveStudent(userId: string): Promise<void> {
+    const user = await usersRepository.findActiveStatus(userId);
+    if (!user || !user.isActive) {
+      throw new AppError('FORBIDDEN', 'Inactive students cannot join classrooms');
+    }
+  }
+
   async create(input: CreateUserBody): Promise<PublicUser> {
     const existing = await usersRepository.findByEmail(input.email.toLowerCase());
     if (existing) {

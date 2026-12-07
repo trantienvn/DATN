@@ -10,6 +10,10 @@ export class UsersRepository {
     return prisma.user.findUnique({ where: { id } });
   }
 
+  findActiveStatus(id: string): Promise<Pick<User, 'isActive'> | null> {
+    return prisma.user.findUnique({ where: { id }, select: { isActive: true } });
+  }
+
   list(): Promise<User[]> {
     return prisma.user.findMany({ orderBy: { createdAt: 'asc' } });
   }
