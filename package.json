@@ -1,0 +1,39 @@
+{
+  "name": "ai-online-exam",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@9.15.0",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "pnpm -r --parallel --filter @aoe/api --filter @aoe/web dev",
+    "build": "pnpm -r --filter @aoe/validation --filter @aoe/api --filter @aoe/web build",
+    "test": "pnpm -r --filter @aoe/api test",
+    "lint": "pnpm -r --filter @aoe/validation --filter @aoe/api --filter @aoe/web lint",
+    "db:generate": "prisma generate --schema database/schema.prisma",
+    "db:migrate": "prisma migrate deploy --schema database/schema.prisma",
+    "db:migrate:dev": "prisma migrate dev --schema database/schema.prisma",
+    "db:seed": "tsx database/seed.ts",
+    "db:reset": "prisma migrate reset --schema database/schema.prisma --force",
+    "postinstall": "pnpm db:generate"
+  },
+  "prisma": {
+    "schema": "database/schema.prisma",
+    "seed": "tsx database/seed.ts"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^22.10.2",
+    "eslint": "^10.16.0",
+    "prettier": "^3.4.2",
+    "prisma": "^6.19.0",
+    "tsx": "^4.19.2",
+    "typescript": "~5.7.2",
+    "typescript-eslint": "^8.74.0"
+  },
+  "dependencies": {
+    "@prisma/client": "^6.19.0",
+    "argon2": "^0.41.1"
+  }
+}

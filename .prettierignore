@@ -1,0 +1,7 @@
+node_modules
+dist
+build
+.angular
+coverage
+pnpm-lock.yaml
+database\migrations
