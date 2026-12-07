@@ -1,6 +1,7 @@
 import { Prisma } from '@prisma/client';
 import { AppError } from '../../lib/errors.js';
 import { classroomsRepository } from './classrooms.repository.js';
+import { enrollmentsRepository } from '../enrollments/enrollments.repository.js';
 import { generateJoinCode } from './join-code.js';
 
 const MAX_JOIN_CODE_ATTEMPTS = 5;
@@ -64,7 +65,7 @@ export class ClassroomsService {
         throw new AppError('FORBIDDEN', 'You do not own this classroom');
       }
     } else {
-      const enrollment = await this.repository.findEnrollment(classroomId, user.id);
+      const enrollment = await enrollmentsRepository.find(classroomId, user.id);
       if (!enrollment) {
         throw new AppError('FORBIDDEN', 'You are not enrolled in this classroom');
       }
@@ -128,7 +129,7 @@ export class ClassroomsService {
     }
     if (
       user.role === 'STUDENT' &&
-      !(await this.repository.findEnrollment(classroomId, user.id))
+      !(await enrollmentsRepository.find(classroomId, user.id))
     ) {
       throw new AppError('FORBIDDEN', 'You are not enrolled in this classroom');
     }

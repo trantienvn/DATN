@@ -56,16 +56,6 @@ export class ClassroomsRepository {
     return { data, total };
   }
 
-  findEnrollment(classroomId: string, studentId: string) {
-    return prisma.enrollment.findUnique({
-      where: { classroomId_studentId: { classroomId, studentId } },
-    });
-  }
-
-  createEnrollment(classroomId: string, studentId: string) {
-    return prisma.enrollment.create({ data: { classroomId, studentId } });
-  }
-
   listChapters(classroomId: string): Promise<Chapter[]> {
     return prisma.chapter.findMany({
       where: { classroomId },
