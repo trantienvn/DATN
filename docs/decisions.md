@@ -40,3 +40,9 @@
 **Why:** The agent loop and tests must not depend on an unfinished business module or a specific provider. Fakes are used in tests; the CLI uses in-memory fake business data. `LLM_BASE_URL` configures an OpenAI-compatible API root and `LLM_ENDPOINT` selects its `chat` or `responses` API.
 
 **Ambiguity:** `ai` 7.x currently declares Node `>=22`, while the repository engine is `>=20`. The prototype is implemented against the installed SDK and needs a Node 22 runtime (or a later pin to an `ai` release supporting Node 20) before production use.
+
+## Questions and documents module
+
+**Decision:** A question in any exam cannot be deleted; a question in an exam with at least one assignment cannot be edited. The API returns 409 with the blocking rule in the message.
+
+**Ambiguity:** The API list describes API-15 through API-22 (8 IDs), while the requested behavior has document upload/list plus question create/list/detail/update/delete/approve (9 route operations). All requested operations are implemented and documented.

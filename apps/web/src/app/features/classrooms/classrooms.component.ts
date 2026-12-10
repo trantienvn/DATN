@@ -6,6 +6,7 @@ import { SessionService } from '../../core/auth/session.service';
 import type { UserRole } from '../../core/auth/auth.models';
 import { ClassroomsApi } from './classrooms.api';
 import type { ApiErrorResponse, Classroom } from './classroom.models';
+import type { DocumentItem, Question } from './question.models';
 
 @Component({
   selector: 'app-classrooms',
@@ -35,6 +36,7 @@ import type { ApiErrorResponse, Classroom } from './classroom.models';
               <button type="button" role="tab" [attr.aria-selected]="activeTab() === 'students'" [class.selected]="activeTab() === 'students'" (click)="setTab('students')">Sinh viên <span>{{ students().length }}</span></button>
             }
             <button type="button" role="tab" [attr.aria-selected]="activeTab() === 'chapters'" [class.selected]="activeTab() === 'chapters'" (click)="setTab('chapters')">Chương <span>{{ chapters().length }}</span></button>
+            @if (isTeacher()) { <button type="button" role="tab" [attr.aria-selected]="activeTab() === 'questions'" [class.selected]="activeTab() === 'questions'" (click)="setTab('questions')">Ngân hàng câu hỏi <span>{{ questions().length }}</span></button><button type="button" role="tab" [attr.aria-selected]="activeTab() === 'documents'" [class.selected]="activeTab() === 'documents'" (click)="setTab('documents')">Tài liệu <span>{{ documents().length }}</span></button> }
           </div>
           @if (activeTab() === 'students' && isTeacher()) {
             <section class="panel"><div class="panel-head"><div><h2>Danh sách sinh viên</h2><p>Thành viên đã tham gia lớp học</p></div><span class="count">{{ students().length }} sinh viên</span></div>
@@ -47,6 +49,8 @@ import type { ApiErrorResponse, Classroom } from './classroom.models';
               } @else { <div class="empty"><span class="empty-icon">♧</span><strong>Chưa có sinh viên</strong><p>Chia sẻ mã tham gia để sinh viên vào lớp.</p></div> }
             </section>
           }
+          @if (activeTab() === 'questions' && isTeacher()) { <section class="panel"><div class="panel-head"><div><h2>Ngân hàng câu hỏi</h2><p>Câu hỏi đã duyệt và câu hỏi nháp của lớp</p></div><div><select [value]="questionStatus()" (change)="questionStatus.set(inputValue($event)); loadQuestions()"><option value="">Tất cả trạng thái</option><option value="DRAFT">Nháp</option><option value="APPROVED">Đã duyệt</option></select><button class="primary small" type="button" (click)="openQuestionDialog()">Thêm câu hỏi</button></div></div>@if (questions().length) { <div class="chapter-list">@for (question of questions(); track question.id) { <div class="chapter-row"><span class="chapter-index">{{ question.type === 'TRUE_FALSE' ? 'TF' : 'Q' }}</span><div><strong>{{ question.content }}</strong><small class="question-meta">{{ question.difficulty }} · {{ question.status }}</small></div><button class="text-action" type="button" (click)="openQuestionDialog(question)">Sửa</button>@if (question.status === 'DRAFT') { <button class="text-action" type="button" (click)="approveQuestion(question)">Duyệt</button> }<button class="text-action danger" type="button" (click)="deleteQuestion(question)">Xóa</button></div> } </div> } @else { <div class="empty"><strong>Chưa có câu hỏi</strong><p>Hãy tạo câu hỏi cho lớp học này.</p></div> }</section> }
+          @if (activeTab() === 'documents' && isTeacher()) { <section class="panel"><div class="panel-head"><div><h2>Tài liệu</h2><p>Văn bản dùng làm nguồn cho ngân hàng câu hỏi</p></div><label class="text-action">Tải tài liệu<input type="file" hidden accept=".pdf,.docx,.txt" (change)="uploadDocument($event)" /></label></div>@if (documents().length) { <div class="chapter-list">@for (document of documents(); track document.id) { <div class="chapter-row"><span class="chapter-index">📄</span><div><strong>{{ document.fileName }}</strong><small class="question-meta">{{ document.textLength }} ký tự · {{ document.mimeType }}</small></div></div> }</div> } @else { <div class="empty"><strong>Chưa có tài liệu</strong><p>Tải PDF, DOCX hoặc TXT tối đa 10 MB.</p></div> }</section> }
           @if (activeTab() === 'chapters') {
             <section class="panel"><div class="panel-head"><div><h2>Chương học</h2><p>Nội dung được sắp xếp theo thứ tự giảng dạy</p></div>
               @if (isTeacher()) { <button class="primary small" type="button" (click)="chapterDialog.set(true)">Thêm chương</button> }
@@ -102,6 +106,10 @@ import type { ApiErrorResponse, Classroom } from './classroom.models';
         </div>
       }
 
+      @if (questionDialog()) {
+        <div class="overlay" (click)="questionDialog.set(false)" (keydown.escape)="questionDialog.set(false)"><section class="dialog question-dialog" role="dialog" aria-modal="true" aria-labelledby="question-dialog-title" (click)="$event.stopPropagation()"><button class="close" type="button" aria-label="Đóng" (click)="questionDialog.set(false)">×</button><p class="context">NGÂN HÀNG CÂU HỎI</p><h2 id="question-dialog-title">{{ editingQuestion() ? 'Sửa câu hỏi' : 'Tạo câu hỏi' }}</h2><label for="question-content">Nội dung</label><textarea id="question-content" [value]="questionContent()" (input)="questionContent.set(inputValue($event))" maxlength="2000"></textarea><label for="question-type">Loại câu hỏi</label><select id="question-type" [value]="questionType()" (change)="changeQuestionType($event)"><option value="SINGLE_CHOICE">Một đáp án</option><option value="MULTIPLE_CHOICE">Nhiều đáp án</option><option value="TRUE_FALSE">Đúng / Sai</option></select><label for="question-difficulty">Độ khó</label><select id="question-difficulty" [value]="questionDifficulty()" (change)="changeQuestionDifficulty($event)"><option value="EASY">Dễ</option><option value="MEDIUM">Trung bình</option><option value="HARD">Khó</option></select><div class="option-editor">@for (option of questionOptions(); track $index) { <div><input [value]="option.content" (input)="updateOption($index, inputValue($event))" placeholder="Nội dung đáp án"><label><input type="{{ questionType() === 'MULTIPLE_CHOICE' ? 'checkbox' : 'radio' }}" name="correct-option" [checked]="option.isCorrect" (change)="toggleOption($index)"> Đúng</label></div> }</div><button class="quiet" type="button" (click)="addOption()">+ Thêm đáp án</button>@if (dialogError()) { <p class="error-message" role="alert">{{ dialogError() }}</p> }<button class="primary full" type="button" [disabled]="saving()" (click)="saveQuestion()">{{ saving() ? 'Đang lưu…' : 'Lưu câu hỏi' }}</button></section></div>
+      }
+
       @if (chapterDialog()) {
         <div class="overlay" (click)="chapterDialog.set(false)" (keydown.escape)="chapterDialog.set(false)">
           <section class="dialog" role="dialog" aria-modal="true" aria-labelledby="chapter-dialog-title" (click)="$event.stopPropagation()">
@@ -150,7 +158,16 @@ export class ClassroomsComponent {
   readonly classroom = signal<Classroom | null>(null);
   readonly students = signal<{ id: string; fullName: string; email: string; joinedAt: string }[]>([]);
   readonly chapters = signal<{ id: string; classroomId: string; name: string; orderIndex: number }[]>([]);
-  readonly activeTab = signal<'students' | 'chapters'>('chapters');
+  readonly activeTab = signal<'students' | 'chapters' | 'questions' | 'documents'>('chapters');
+  readonly questions = signal<Question[]>([]);
+  readonly documents = signal<DocumentItem[]>([]);
+  readonly questionStatus = signal('');
+  readonly questionDialog = signal(false);
+  readonly editingQuestion = signal<Question | null>(null);
+  readonly questionContent = signal('');
+  readonly questionType = signal<Question['type']>('SINGLE_CHOICE');
+  readonly questionDifficulty = signal<Question['difficulty']>('MEDIUM');
+  readonly questionOptions = signal<{ content: string; isCorrect: boolean }[]>([{ content: '', isCorrect: true }, { content: '', isCorrect: false }]);
   readonly loading = signal(false);
   readonly saving = signal(false);
   readonly mainDialog = signal(false);
@@ -188,7 +205,7 @@ export class ClassroomsComponent {
       next: ({ data }) => {
         this.classroom.set(data);
         this.activeTab.set(this.isTeacher() ? 'students' : 'chapters');
-        if (this.isTeacher()) this.loadStudents();
+        if (this.isTeacher()) { this.loadStudents(); this.loadQuestions(); this.loadDocuments(); }
         this.loadChapters();
       },
       error: (error: ApiErrorResponse) => {
@@ -203,6 +220,44 @@ export class ClassroomsComponent {
       next: ({ data }) => this.students.set(data),
       error: (error: ApiErrorResponse) => this.error.set(this.message(error)),
     });
+  }
+
+  loadQuestions(): void {
+    if (!this.classroomId) return;
+    const status = this.questionStatus();
+    this.api.questions(this.classroomId, status ? { status } : {}).subscribe({ next: ({ data }) => this.questions.set(data), error: (error: ApiErrorResponse) => this.error.set(this.message(error)) });
+  }
+
+  private loadDocuments(): void {
+    if (!this.classroomId) return;
+    this.api.documents(this.classroomId).subscribe({ next: ({ data }) => this.documents.set(data), error: (error: ApiErrorResponse) => this.error.set(this.message(error)) });
+  }
+
+  openQuestionDialog(question?: Question): void {
+    this.editingQuestion.set(question ?? null); this.questionContent.set(question?.content ?? ''); this.questionType.set(question?.type ?? 'SINGLE_CHOICE'); this.questionDifficulty.set(question?.difficulty ?? 'MEDIUM'); this.questionOptions.set(question?.options?.map((option) => ({ content: option.content, isCorrect: option.isCorrect })) ?? [{ content: '', isCorrect: true }, { content: '', isCorrect: false }]); this.dialogError.set(''); this.questionDialog.set(true);
+  }
+  changeQuestionType(event: Event): void { this.questionType.set(this.inputValue(event) as Question['type']); this.resetOptions(); }
+  changeQuestionDifficulty(event: Event): void { this.questionDifficulty.set(this.inputValue(event) as Question['difficulty']); }
+  resetOptions(): void { this.questionOptions.set(this.questionType() === 'TRUE_FALSE' ? [{ content: 'Đúng', isCorrect: true }, { content: 'Sai', isCorrect: false }] : [{ content: '', isCorrect: true }, { content: '', isCorrect: false }]); }
+  addOption(): void { if (this.questionType() !== 'TRUE_FALSE' && this.questionOptions().length < 6) this.questionOptions.update((items) => [...items, { content: '', isCorrect: false }]); }
+  updateOption(index: number, content: string): void { this.questionOptions.update((items) => items.map((option, i) => i === index ? { ...option, content } : option)); }
+  toggleOption(index: number): void { this.questionOptions.update((items) => items.map((option, i) => this.questionType() === 'SINGLE_CHOICE' || this.questionType() === 'TRUE_FALSE' ? { ...option, isCorrect: i === index } : i === index ? { ...option, isCorrect: !option.isCorrect } : option)); }
+  saveQuestion(): void {
+    const input = { classroomId: this.classroomId, content: this.questionContent().trim(), type: this.questionType(), difficulty: this.questionDifficulty(), options: this.questionOptions() };
+    this.saving.set(true); this.dialogError.set('');
+    const request = this.editingQuestion() ? this.api.updateQuestion(this.editingQuestion()!.id, input) : this.api.createQuestion(input);
+    request.pipe(finalize(() => this.saving.set(false))).subscribe({ next: ({ data }) => { this.questions.update((items) => this.editingQuestion() ? items.map((item) => item.id === data.id ? data : item) : [data, ...items]); this.questionDialog.set(false); }, error: (error: ApiErrorResponse) => this.dialogError.set(this.message(error)) });
+  }
+  deleteQuestion(question: Question): void { if (!confirm('Bạn có chắc muốn xóa câu hỏi này?')) return; this.api.deleteQuestion(question.id).subscribe({ next: () => this.questions.update((items) => items.filter((item) => item.id !== question.id)), error: (error: ApiErrorResponse) => this.error.set(this.message(error)) }); }
+
+  approveQuestion(question: Question): void {
+    this.api.approveQuestion(question.id).subscribe({ next: ({ data }) => this.questions.update((items) => items.map((item) => item.id === data.id ? data : item)), error: (error: ApiErrorResponse) => this.error.set(this.message(error)) });
+  }
+
+  uploadDocument(event: Event): void {
+    const file = (event.target as HTMLInputElement).files?.[0];
+    if (!file) return;
+    this.api.uploadDocument(this.classroomId, file).subscribe({ next: ({ data }) => this.documents.update((items) => [data, ...items]), error: (error: ApiErrorResponse) => this.error.set(this.message(error)) });
   }
 
   private loadChapters(): void {
@@ -221,7 +276,7 @@ export class ClassroomsComponent {
   }
 
   closeDialog(): void { this.mainDialog.set(false); this.chapterDialog.set(false); }
-  setTab(tab: 'students' | 'chapters'): void { this.activeTab.set(tab); }
+  setTab(tab: 'students' | 'chapters' | 'questions' | 'documents'): void { this.activeTab.set(tab); if (tab === 'questions') this.loadQuestions(); }
   inputValue(event: Event): string { return (event.target as HTMLInputElement).value; }
   initials(value: string): string { return value.split(' ').map((part) => part[0]).join('').slice(-2).toUpperCase(); }
 

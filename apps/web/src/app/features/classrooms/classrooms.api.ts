@@ -2,6 +2,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { environment } from '../../../environments/environment';
 import type { Chapter, Classroom, EnrolledStudent } from './classroom.models';
+import type { DocumentItem, Question } from './question.models';
 
 interface ApiData<T> { data: T; }
 interface ClassroomListResponse {
@@ -46,4 +47,17 @@ export class ClassroomsApi {
       ...(orderIndex === undefined ? {} : { orderIndex }),
     });
   }
+
+  questions(classroomId: string, params: Record<string, string | number> = {}) {
+    let httpParams = new HttpParams();
+    for (const [key, value] of Object.entries({ classroomId, ...params })) httpParams = httpParams.set(key, value);
+    return this.http.get<{ data: Question[]; pagination: { page: number; limit: number; total: number; totalPages: number } }>(`${environment.apiBaseUrl}/questions`, { params: httpParams });
+  }
+
+  createQuestion(input: unknown) { return this.http.post<ApiData<Question>>(`${environment.apiBaseUrl}/questions`, input); }
+  updateQuestion(id: string, input: unknown) { return this.http.patch<ApiData<Question>>(`${environment.apiBaseUrl}/questions/${id}`, input); }
+  deleteQuestion(id: string) { return this.http.delete<ApiData<{ ok: true }>>(`${environment.apiBaseUrl}/questions/${id}`); }
+  approveQuestion(id: string) { return this.http.post<ApiData<Question>>(`${environment.apiBaseUrl}/questions/${id}/approve`, {}); }
+  documents(id: string) { return this.http.get<ApiData<DocumentItem[]>>(`${this.baseUrl}/${id}/documents`); }
+  uploadDocument(id: string, file: File) { const body = new FormData(); body.append('file', file); return this.http.post<ApiData<DocumentItem>>(`${this.baseUrl}/${id}/documents`, body); }
 }

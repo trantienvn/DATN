@@ -1,6 +1,7 @@
 import type { NextFunction, Request, Response } from 'express';
 import { ZodError } from 'zod';
 import { AppError } from '../lib/errors.js';
+import multer from 'multer';
 
 export function notFoundHandler(_req: Request, _res: Response, next: NextFunction): void {
   next(new AppError('NOT_FOUND', 'Route not found'));
@@ -20,6 +21,11 @@ export function errorHandler(
         ...(err.details !== undefined ? { details: err.details } : {}),
       },
     });
+    return;
+  }
+
+  if (err instanceof multer.MulterError) {
+    res.status(422).json({ error: { code: 'UNPROCESSABLE_ENTITY', message: err.code === 'LIMIT_FILE_SIZE' ? 'Document exceeds the 10 MB limit' : err.message } });
     return;
   }
 

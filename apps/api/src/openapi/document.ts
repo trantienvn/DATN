@@ -19,6 +19,8 @@ import {
   paginationQuerySchema,
 } from '../modules/classrooms/classrooms.validation.js';
 import { joinClassroomSchema } from '../modules/enrollments/enrollments.validation.js';
+import { createQuestionSchema, questionIdParamsSchema, questionListQuerySchema, updateQuestionSchema } from '../modules/questions/questions.validation.js';
+import { documentClassroomParamsSchema } from '../modules/documents/documents.validation.js';
 
 extendZodWithOpenApi(z);
 
@@ -315,6 +317,48 @@ registry.registerPath({
     403: { description: 'Not classroom owner', content: { 'application/json': { schema: ErrorSchema } } },
     404: { description: 'Classroom not found', content: { 'application/json': { schema: ErrorSchema } } },
   },
+});
+
+const QuestionOptionSchema = z.object({ id: z.string().uuid(), content: z.string(), isCorrect: z.boolean(), orderIndex: z.number().int() });
+const QuestionListItemSchema = z.object({ id: z.string().uuid(), classroomId: z.string().uuid(), chapterId: z.string().uuid().nullable(), content: z.string(), type: z.string(), difficulty: z.string(), status: z.string(), source: z.string(), createdAt: z.string().datetime() });
+const QuestionDetailSchema = QuestionListItemSchema.extend({ explanation: z.string().nullable(), options: z.array(QuestionOptionSchema) });
+const DocumentSchema = z.object({ id: z.string().uuid(), fileName: z.string(), mimeType: z.string(), createdAt: z.string().datetime(), textLength: z.number().int() });
+registry.register('QuestionOption', QuestionOptionSchema);
+registry.register('Question', QuestionDetailSchema);
+registry.register('QuestionListItem', QuestionListItemSchema);
+registry.register('Document', DocumentSchema);
+registry.registerPath({
+  method: 'post', path: '/api/v1/questions', tags: ['Questions'], security: [{ [BearerAuth.name]: [] }],
+  request: { body: { content: { 'application/json': { schema: createQuestionSchema } } } },
+  responses: { 201: { description: 'Question created', content: { 'application/json': { schema: z.object({ data: QuestionDetailSchema }) } } }, 404: { description: 'Classroom not found', content: { 'application/json': { schema: ErrorSchema } } } },
+});
+registry.registerPath({
+  method: 'get', path: '/api/v1/questions', tags: ['Questions'], security: [{ [BearerAuth.name]: [] }], request: { query: questionListQuerySchema },
+  responses: { 200: { description: 'Question list', content: { 'application/json': { schema: z.object({ data: z.array(QuestionListItemSchema), pagination: z.object({ page: z.number(), limit: z.number(), total: z.number(), totalPages: z.number() }) }) } } } },
+});
+registry.registerPath({
+  method: 'get', path: '/api/v1/questions/{id}', tags: ['Questions'], security: [{ [BearerAuth.name]: [] }], request: { params: questionIdParamsSchema },
+  responses: { 200: { description: 'Question detail', content: { 'application/json': { schema: z.object({ data: QuestionDetailSchema }) } } }, 404: { description: 'Question not found', content: { 'application/json': { schema: ErrorSchema } } } },
+});
+registry.registerPath({
+  method: 'patch', path: '/api/v1/questions/{id}', tags: ['Questions'], security: [{ [BearerAuth.name]: [] }], request: { params: questionIdParamsSchema, body: { content: { 'application/json': { schema: updateQuestionSchema } } } },
+  responses: { 200: { description: 'Question updated', content: { 'application/json': { schema: z.object({ data: QuestionDetailSchema }) } } }, 409: { description: 'Question is protected', content: { 'application/json': { schema: ErrorSchema } } } },
+});
+registry.registerPath({
+  method: 'delete', path: '/api/v1/questions/{id}', tags: ['Questions'], security: [{ [BearerAuth.name]: [] }], request: { params: questionIdParamsSchema },
+  responses: { 200: { description: 'Question deleted', content: { 'application/json': { schema: z.object({ data: z.object({ ok: z.literal(true) }) }) } } }, 409: { description: 'Question belongs to an exam', content: { 'application/json': { schema: ErrorSchema } } } },
+});
+registry.registerPath({
+  method: 'post', path: '/api/v1/questions/{id}/approve', tags: ['Questions'], security: [{ [BearerAuth.name]: [] }], request: { params: questionIdParamsSchema },
+  responses: { 200: { description: 'Question approved', content: { 'application/json': { schema: z.object({ data: QuestionDetailSchema }) } } }, 409: { description: 'Question is not a valid draft', content: { 'application/json': { schema: ErrorSchema } } } },
+});
+registry.registerPath({
+  method: 'post', path: '/api/v1/classrooms/{id}/documents', tags: ['Documents'], security: [{ [BearerAuth.name]: [] }], request: { params: documentClassroomParamsSchema, body: { content: { 'multipart/form-data': { schema: z.object({ file: z.string().openapi({ type: 'string', format: 'binary' }) }) } } } },
+  responses: { 201: { description: 'Document uploaded', content: { 'application/json': { schema: z.object({ data: DocumentSchema }) } } }, 422: { description: 'Invalid document', content: { 'application/json': { schema: ErrorSchema } } } },
+});
+registry.registerPath({
+  method: 'get', path: '/api/v1/classrooms/{id}/documents', tags: ['Documents'], security: [{ [BearerAuth.name]: [] }], request: { params: documentClassroomParamsSchema },
+  responses: { 200: { description: 'Document list', content: { 'application/json': { schema: z.object({ data: z.array(DocumentSchema) }) } } } },
 });
 
 registry.registerPath({
