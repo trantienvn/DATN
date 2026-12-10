@@ -21,6 +21,8 @@ import {
 import { joinClassroomSchema } from '../modules/enrollments/enrollments.validation.js';
 import { createQuestionSchema, questionIdParamsSchema, questionListQuerySchema, updateQuestionSchema } from '../modules/questions/questions.validation.js';
 import { documentClassroomParamsSchema } from '../modules/documents/documents.validation.js';
+import { createExamSchema, examIdParamsSchema, examListQuerySchema, updateExamSchema } from '../modules/exams/exams.validation.js';
+import { assignmentIdParamsSchema, assignmentListQuerySchema, createAssignmentSchema } from '../modules/assignments/assignments.validation.js';
 
 extendZodWithOpenApi(z);
 
@@ -360,6 +362,19 @@ registry.registerPath({
   method: 'get', path: '/api/v1/classrooms/{id}/documents', tags: ['Documents'], security: [{ [BearerAuth.name]: [] }], request: { params: documentClassroomParamsSchema },
   responses: { 200: { description: 'Document list', content: { 'application/json': { schema: z.object({ data: z.array(DocumentSchema) }) } } } },
 });
+
+const ExamSchema = z.object({ id: z.string().uuid(), classroomId: z.string().uuid(), title: z.string(), durationMinutes: z.number(), status: z.string(), createdAt: z.string().datetime(), questionCount: z.number(), questions: z.array(z.object({ id: z.string().uuid(), orderIndex: z.number(), points: z.number(), content: z.string(), type: z.string(), difficulty: z.string(), status: z.string(), options: z.array(QuestionOptionSchema) })) });
+const TeacherAssignmentSchema = z.object({ id: z.string().uuid(), examId: z.string().uuid(), classroomId: z.string().uuid(), title: z.string(), openAt: z.string().datetime(), closeAt: z.string().datetime(), status: z.string(), effectiveStatus: z.string(), questionCount: z.number() });
+const StudentAssignmentSchema = z.object({ id: z.string().uuid(), title: z.string(), durationMinutes: z.number(), questionCount: z.number(), openAt: z.string().datetime(), closeAt: z.string().datetime(), canStart: z.boolean() });
+registry.register('Exam', ExamSchema);
+registry.registerPath({ method: 'post', path: '/api/v1/exams', tags: ['Exams'], security: [{ [BearerAuth.name]: [] }], request: { body: { content: { 'application/json': { schema: createExamSchema } } } }, responses: { 201: { description: 'Draft exam created', content: { 'application/json': { schema: z.object({ data: ExamSchema }) } } }, 422: { description: 'Invalid exam', content: { 'application/json': { schema: ErrorSchema } } } } });
+registry.registerPath({ method: 'get', path: '/api/v1/exams', tags: ['Exams'], security: [{ [BearerAuth.name]: [] }], request: { query: examListQuerySchema }, responses: { 200: { description: 'Exam list', content: { 'application/json': { schema: z.object({ data: z.array(ExamSchema), pagination: z.object({ page: z.number(), limit: z.number(), total: z.number(), totalPages: z.number() }) }) } } } } });
+registry.registerPath({ method: 'get', path: '/api/v1/exams/{id}', tags: ['Exams'], security: [{ [BearerAuth.name]: [] }], request: { params: examIdParamsSchema }, responses: { 200: { description: 'Exam detail', content: { 'application/json': { schema: z.object({ data: ExamSchema }) } } }, 404: { description: 'Exam not found', content: { 'application/json': { schema: ErrorSchema } } } } });
+registry.registerPath({ method: 'patch', path: '/api/v1/exams/{id}', tags: ['Exams'], security: [{ [BearerAuth.name]: [] }], request: { params: examIdParamsSchema, body: { content: { 'application/json': { schema: updateExamSchema } } } }, responses: { 200: { description: 'Exam updated and returned to draft', content: { 'application/json': { schema: z.object({ data: ExamSchema }) } } }, 409: { description: 'Exam has an assignment', content: { 'application/json': { schema: ErrorSchema } } } } });
+registry.registerPath({ method: 'post', path: '/api/v1/exams/{id}/confirm', tags: ['Exams'], security: [{ [BearerAuth.name]: [] }], request: { params: examIdParamsSchema }, responses: { 200: { description: 'Exam confirmed', content: { 'application/json': { schema: z.object({ data: ExamSchema }) } } }, 409: { description: 'Exam cannot be confirmed', content: { 'application/json': { schema: ErrorSchema } } } } });
+registry.registerPath({ method: 'post', path: '/api/v1/assignments', tags: ['Assignments'], security: [{ [BearerAuth.name]: [] }], request: { body: { content: { 'application/json': { schema: createAssignmentSchema } } } }, responses: { 201: { description: 'Pending assignment created', content: { 'application/json': { schema: z.object({ data: TeacherAssignmentSchema }) } } }, 409: { description: 'Exam is not confirmed', content: { 'application/json': { schema: ErrorSchema } } } } });
+registry.registerPath({ method: 'post', path: '/api/v1/assignments/{id}/confirm', tags: ['Assignments'], security: [{ [BearerAuth.name]: [] }], request: { params: assignmentIdParamsSchema }, responses: { 200: { description: 'Assignment activated', content: { 'application/json': { schema: z.object({ data: TeacherAssignmentSchema }) } } }, 409: { description: 'Assignment cannot be confirmed', content: { 'application/json': { schema: ErrorSchema } } } } });
+registry.registerPath({ method: 'get', path: '/api/v1/assignments', tags: ['Assignments'], security: [{ [BearerAuth.name]: [] }], request: { query: assignmentListQuerySchema }, responses: { 200: { description: 'Teacher or student assignment list', content: { 'application/json': { schema: z.object({ data: z.array(z.union([TeacherAssignmentSchema, StudentAssignmentSchema])) }) } } } } });
 
 registry.registerPath({
   method: 'get',

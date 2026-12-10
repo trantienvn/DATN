@@ -34,6 +34,7 @@ beforeAll(async () => {
 
 afterAll(async () => {
   await prisma.classroom.deleteMany({ where: { name: testClassroomName } });
+  await prisma.classroom.deleteMany({ where: { teacher: { email: 'teacher.two@aoe.local' } } });
   await prisma.user.deleteMany({ where: { email: 'teacher.two@aoe.local' } });
   await prisma.$disconnect();
 });

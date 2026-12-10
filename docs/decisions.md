@@ -46,3 +46,9 @@
 **Decision:** A question in any exam cannot be deleted; a question in an exam with at least one assignment cannot be edited. The API returns 409 with the blocking rule in the message.
 
 **Ambiguity:** The API list describes API-15 through API-22 (8 IDs), while the requested behavior has document upload/list plus question create/list/detail/update/delete/approve (9 route operations). All requested operations are implemented and documented.
+
+## Exams and assignments
+
+**Decision:** `GET /assignments` returns role-specific fields from one endpoint. Teacher responses include status and classroom; student responses include only display metadata and `canStart`.
+
+**Ambiguity:** API-23 through API-30 are implemented as the eight operations in this task. `effectiveStatus` is derived while reading and is not written back to `Assignment.status`; no scheduler is included.
