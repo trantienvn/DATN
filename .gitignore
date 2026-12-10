@@ -12,3 +12,4 @@ storage/
 .vscode/
 *.tsbuildinfo
 /task
+graphify-out
