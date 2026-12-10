@@ -32,3 +32,11 @@
 - A chapter without an explicit `orderIndex` is appended after the highest current order.
 - Join codes are case-insensitive on input and canonicalized to uppercase; malformed lengths are validation errors.
 - Classroom list/detail responses reveal the join code to teachers only. Students see class metadata and teacher identity, but no enrollment secret.
+
+## AI agent prototype
+
+**Decision:** Keep the prototype's LLM boundary provider-neutral with the Vercel AI SDK and environment variables `LLM_PROVIDER`, `LLM_MODEL`, `LLM_API_KEY`, optional `LLM_BASE_URL`, and `LLM_ENDPOINT` (`chat` or `responses`); the current adapter supports `openai` and OpenAI-compatible endpoints.
+
+**Why:** The agent loop and tests must not depend on an unfinished business module or a specific provider. Fakes are used in tests; the CLI uses in-memory fake business data. `LLM_BASE_URL` configures an OpenAI-compatible API root and `LLM_ENDPOINT` selects its `chat` or `responses` API.
+
+**Ambiguity:** `ai` 7.x currently declares Node `>=22`, while the repository engine is `>=20`. The prototype is implemented against the installed SDK and needs a Node 22 runtime (or a later pin to an `ai` release supporting Node 20) before production use.
