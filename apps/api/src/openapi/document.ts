@@ -23,6 +23,7 @@ import { createQuestionSchema, questionIdParamsSchema, questionListQuerySchema, 
 import { documentClassroomParamsSchema } from '../modules/documents/documents.validation.js';
 import { createExamSchema, examIdParamsSchema, examListQuerySchema, updateExamSchema } from '../modules/exams/exams.validation.js';
 import { assignmentIdParamsSchema, assignmentListQuerySchema, createAssignmentSchema } from '../modules/assignments/assignments.validation.js';
+import { submissionIdParamsSchema, autosaveAnswersSchema, startSubmissionResponseSchema, submissionDetailSchema, studentResultRowSchema, statisticsSchema } from '../modules/submissions/submissions.validation.js';
 
 extendZodWithOpenApi(z);
 
@@ -309,6 +310,32 @@ registry.registerPath({
 });
 
 registry.registerPath({
+  method: 'post',
+  path: '/api/v1/classrooms/{id}/chapters',
+  tags: ['Classrooms'],
+  security: [{ [BearerAuth.name]: [] }],
+  request: { params: classroomIdParamsSchema, body: { content: { 'application/json': { schema: createChapterSchema } } } },
+  responses: {
+    201: { description: 'Chapter created', content: { 'application/json': { schema: z.object({ data: ChapterSchema }) } } },
+    403: { description: 'Not classroom owner', content: { 'application/json': { schema: ErrorSchema } } },
+    404: { description: 'Classroom not found', content: { 'application/json': { schema: ErrorSchema } } },
+  },
+});
+
+registry.registerPath({
+  method: 'get',
+  path: '/api/v1/classrooms/{id}/chapters',
+  tags: ['Classrooms'],
+  security: [{ [BearerAuth.name]: [] }],
+  request: { params: classroomIdParamsSchema },
+  responses: {
+    200: { description: 'Chapters visible to the classroom owner or members', content: { 'application/json': { schema: z.object({ data: z.array(ChapterSchema) }) } } },
+    403: { description: 'Not a member', content: { 'application/json': { schema: ErrorSchema } } },
+    404: { description: 'Classroom not found', content: { 'application/json': { schema: ErrorSchema } } },
+  },
+});
+
+registry.registerPath({
   method: 'get',
   path: '/api/v1/classrooms/{id}/students',
   tags: ['Enrollments'],
@@ -374,33 +401,31 @@ registry.registerPath({ method: 'patch', path: '/api/v1/exams/{id}', tags: ['Exa
 registry.registerPath({ method: 'post', path: '/api/v1/exams/{id}/confirm', tags: ['Exams'], security: [{ [BearerAuth.name]: [] }], request: { params: examIdParamsSchema }, responses: { 200: { description: 'Exam confirmed', content: { 'application/json': { schema: z.object({ data: ExamSchema }) } } }, 409: { description: 'Exam cannot be confirmed', content: { 'application/json': { schema: ErrorSchema } } } } });
 registry.registerPath({ method: 'post', path: '/api/v1/assignments', tags: ['Assignments'], security: [{ [BearerAuth.name]: [] }], request: { body: { content: { 'application/json': { schema: createAssignmentSchema } } } }, responses: { 201: { description: 'Pending assignment created', content: { 'application/json': { schema: z.object({ data: TeacherAssignmentSchema }) } } }, 409: { description: 'Exam is not confirmed', content: { 'application/json': { schema: ErrorSchema } } } } });
 registry.registerPath({ method: 'post', path: '/api/v1/assignments/{id}/confirm', tags: ['Assignments'], security: [{ [BearerAuth.name]: [] }], request: { params: assignmentIdParamsSchema }, responses: { 200: { description: 'Assignment activated', content: { 'application/json': { schema: z.object({ data: TeacherAssignmentSchema }) } } }, 409: { description: 'Assignment cannot be confirmed', content: { 'application/json': { schema: ErrorSchema } } } } });
-registry.registerPath({ method: 'get', path: '/api/v1/assignments', tags: ['Assignments'], security: [{ [BearerAuth.name]: [] }], request: { query: assignmentListQuerySchema }, responses: { 200: { description: 'Teacher or student assignment list', content: { 'application/json': { schema: z.object({ data: z.array(z.union([TeacherAssignmentSchema, StudentAssignmentSchema])) }) } } } } });
+registry.register('StartSubmissionResponse', startSubmissionResponseSchema);
+registry.register('SubmissionDetail', submissionDetailSchema);
+registry.register('StudentResultRow', studentResultRowSchema);
+registry.register('Statistics', statisticsSchema);
 
-registry.registerPath({
-  method: 'get',
-  path: '/api/v1/classrooms/{id}/chapters',
-  tags: ['Classrooms'],
-  security: [{ [BearerAuth.name]: [] }],
-  request: { params: classroomIdParamsSchema },
-  responses: {
-    200: { description: 'Chapters visible to the classroom owner or members', content: { 'application/json': { schema: z.object({ data: z.array(ChapterSchema) }) } } },
-    403: { description: 'Not a member', content: { 'application/json': { schema: ErrorSchema } } },
-    404: { description: 'Classroom not found', content: { 'application/json': { schema: ErrorSchema } } },
-  },
+// Extend StudentAssignmentSchema with submission fields
+const StudentAssignmentWithSubmissionSchema = StudentAssignmentSchema.extend({
+  mySubmissionId: z.string().uuid().optional(),
+  mySubmissionStatus: z.enum(['IN_PROGRESS', 'SUBMITTED', 'GRADED']).optional(),
+  myScore: z.number().nullable().optional(),
 });
 
-registry.registerPath({
-  method: 'post',
-  path: '/api/v1/classrooms/{id}/chapters',
-  tags: ['Classrooms'],
-  security: [{ [BearerAuth.name]: [] }],
-  request: { params: classroomIdParamsSchema, body: { content: { 'application/json': { schema: createChapterSchema } } } },
-  responses: {
-    201: { description: 'Chapter created', content: { 'application/json': { schema: z.object({ data: ChapterSchema }) } } },
-    403: { description: 'Not classroom owner', content: { 'application/json': { schema: ErrorSchema } } },
-    404: { description: 'Classroom not found', content: { 'application/json': { schema: ErrorSchema } } },
-  },
-});
+// Update GET /assignments path to return StudentAssignmentWithSubmissionSchema for students
+registry.registerPath({ method: 'get', path: '/api/v1/assignments', tags: ['Assignments'], security: [{ [BearerAuth.name]: [] }], request: { query: assignmentListQuerySchema },
+  responses: { 200: { description: 'Teacher or student assignment list', content: { 'application/json': { schema: z.object({ data: z.array(z.union([TeacherAssignmentSchema, StudentAssignmentWithSubmissionSchema])) }) } } } } });
+
+// Submission endpoints
+registry.registerPath({ method: 'post', path: '/api/v1/assignments/{id}/start', tags: ['Submissions'], security: [{ [BearerAuth.name]: [] }], request: { params: assignmentIdParamsSchema }, responses: { 201: { description: 'Submission started or resumed', content: { 'application/json': { schema: z.object({ data: startSubmissionResponseSchema }) } } }, 403: { description: 'Not enrolled or assignment not active', content: { 'application/json': { schema: ErrorSchema } } }, 409: { description: 'Submission already finalized', content: { 'application/json': { schema: ErrorSchema } } } } });
+registry.registerPath({ method: 'put', path: '/api/v1/submissions/{id}/answers', tags: ['Submissions'], security: [{ [BearerAuth.name]: [] }], request: { params: submissionIdParamsSchema, body: { content: { 'application/json': { schema: autosaveAnswersSchema } } } }, responses: { 200: { description: 'Answers saved', content: { 'application/json': { schema: z.object({ data: z.object({ ok: z.literal(true) }) }) } } }, 409: { description: 'Submission closed', content: { 'application/json': { schema: ErrorSchema } } }, 422: { description: 'Invalid answer data', content: { 'application/json': { schema: ErrorSchema } } } } });
+registry.registerPath({ method: 'post', path: '/api/v1/submissions/{id}/submit', tags: ['Submissions'], security: [{ [BearerAuth.name]: [] }], request: { params: submissionIdParamsSchema }, responses: { 200: { description: 'Submission graded', content: { 'application/json': { schema: z.object({ data: z.object({ submissionId: z.string().uuid(), status: z.string(), score: z.number().nullable(), submittedAt: z.string().datetime().nullable(), expired: z.boolean() }) }) } } } } });
+registry.registerPath({ method: 'get', path: '/api/v1/submissions/{id}', tags: ['Submissions'], security: [{ [BearerAuth.name]: [] }], request: { params: submissionIdParamsSchema }, responses: { 200: { description: 'Submission detail', content: { 'application/json': { schema: z.object({ data: submissionDetailSchema }) } } }, 404: { description: 'Submission not found', content: { 'application/json': { schema: ErrorSchema } } } } });
+
+// Results and statistics (teacher only)
+registry.registerPath({ method: 'get', path: '/api/v1/assignments/{id}/results', tags: ['Results'], security: [{ [BearerAuth.name]: [] }], request: { params: assignmentIdParamsSchema }, responses: { 200: { description: 'Per‑student results', content: { 'application/json': { schema: z.object({ data: z.array(studentResultRowSchema), pagination: z.object({ page: z.number(), limit: z.number(), total: z.number(), totalPages: z.number() }) }) } } }, 404: { description: 'Assignment not found', content: { 'application/json': { schema: ErrorSchema } } } } });
+registry.registerPath({ method: 'get', path: '/api/v1/assignments/{id}/statistics', tags: ['Results'], security: [{ [BearerAuth.name]: [] }], request: { params: assignmentIdParamsSchema }, responses: { 200: { description: 'Assignment statistics', content: { 'application/json': { schema: z.object({ data: statisticsSchema }) } } }, 404: { description: 'Assignment not found', content: { 'application/json': { schema: ErrorSchema } } } } });
 
 export function buildOpenApiDocument() {
   const generator = new OpenApiGeneratorV3(registry.definitions);

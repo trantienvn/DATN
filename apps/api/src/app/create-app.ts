@@ -12,6 +12,8 @@ import { enrollmentsRouter } from '../modules/enrollments/enrollments.routes.js'
 import { questionsRouter } from '../modules/questions/questions.routes.js';
 import { examsRouter } from '../modules/exams/exams.routes.js';
 import { assignmentsRouter } from '../modules/assignments/assignments.routes.js';
+import { submissionsRouter } from '../modules/submissions/submissions.routes.js';
+import { resultsRouter } from '../modules/results/results.routes.js';
 import { documentsRouter } from '../modules/documents/documents.routes.js';
 import { buildOpenApiDocument } from '../openapi/document.js';
 
@@ -46,6 +48,8 @@ export function createApp() {
   app.use('/api/v1/questions', questionsRouter);
   app.use('/api/v1/exams', examsRouter);
   app.use('/api/v1/assignments', assignmentsRouter);
+  app.use('/api/v1/assignments', resultsRouter);
+  app.use('/api/v1/submissions', submissionsRouter);
 
   app.use(notFoundHandler);
   app.use(errorHandler);
