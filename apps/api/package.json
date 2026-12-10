@@ -7,7 +7,7 @@
     "dev": "tsx watch src/index.ts",
     "build": "tsc -p tsconfig.json",
     "start": "node dist/index.js",
-    "lint": "eslint src tests && tsc -p tsconfig.json --noEmit",
+    "lint": "pnpm --filter @aoe/validation build && eslint src tests && tsc -p tsconfig.json --noEmit",
     "test": "vitest run",
     "agent:demo": "tsx src/ai-agent/cli/demo.ts"
   },
