@@ -50,6 +50,9 @@ jobs:
       - name: Migrate
         run: pnpm db:migrate
 
+      - name: Seed test accounts
+        run: pnpm db:seed
+
       - name: Lint
         run: pnpm lint
 
