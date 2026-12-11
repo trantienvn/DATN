@@ -5,7 +5,44 @@ import { classroomsRepository } from '../classrooms/classrooms.repository.js';
 import { questionsRepository, type QuestionsRepository } from './questions.repository.js';
 import type { CreateQuestionInput, QuestionListQuery, UpdateQuestionInput } from './questions.validation.js';
 
+export interface AiDraftQuestionInput {
+  content: string;
+  explanation?: string;
+  type: QuestionType;
+  difficulty: 'EASY' | 'MEDIUM' | 'HARD';
+  options: { content: string; isCorrect: boolean }[];
+}
+
 export class QuestionsService {
+  // Dùng bởi ai-agent tool generate_questions (BR-03): luôn DRAFT, nguồn AI, gắn documentId.
+  async createManyDraftFromAi(
+    userId: string,
+    input: { classroomId: string; documentId: string; chapterId?: string },
+    questions: AiDraftQuestionInput[],
+  ) {
+    await this.assertOwner(input.classroomId, userId);
+    await this.assertChapter(input.classroomId, input.chapterId);
+    const created = [];
+    for (const question of questions) {
+      created.push(
+        await questionsRepository.create({
+          classroom: { connect: { id: input.classroomId } },
+          owner: { connect: { id: userId } },
+          document: { connect: { id: input.documentId } },
+          ...(input.chapterId ? { chapter: { connect: { id: input.chapterId } } } : {}),
+          content: question.content,
+          explanation: question.explanation ?? undefined,
+          type: question.type,
+          difficulty: question.difficulty,
+          status: 'DRAFT',
+          source: 'AI',
+          options: { create: question.options.map((option, orderIndex) => ({ ...option, orderIndex })) },
+        }),
+      );
+    }
+    return created;
+  }
+
   async create(userId: string, input: CreateQuestionInput) {
     await this.assertOwner(input.classroomId, userId);
     await this.assertChapter(input.classroomId, input.chapterId);
@@ -77,7 +114,7 @@ export class QuestionsService {
   }
 
   private toListItem(question: NonNullable<Awaited<ReturnType<QuestionsRepository['findById']>>>) {
-    return { id: question.id, classroomId: question.classroomId, chapterId: question.chapterId, content: question.content, type: question.type, difficulty: question.difficulty, status: question.status, source: question.source, createdAt: question.createdAt };
+    return { id: question.id, classroomId: question.classroomId, chapterId: question.chapterId, chapterName: question.chapter?.name ?? null, content: question.content, type: question.type, difficulty: question.difficulty, status: question.status, source: question.source, createdAt: question.createdAt };
   }
 }
 

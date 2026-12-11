@@ -1,0 +1,11 @@
+<div class="message-bubble {{ msg.role }}" [class.tool-started]="isToolStarted">
+  <div class="message-author">
+    <span>{{ msg.role }}</span>
+  </div>
+  <div class="message-text">
+    {{ msg.content }}
+  </div>
+  <div *ngIf="isToolStarted" class="tool-indicator">
+    Tool: {{ toolName }}
+  </div>
+</div>

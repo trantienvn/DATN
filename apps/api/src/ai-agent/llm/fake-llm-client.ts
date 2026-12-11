@@ -8,7 +8,7 @@ export class FakeLlmClient implements LlmClient {
 
   constructor(private readonly script: ScriptedResponse[]) {}
 
-  async chat(messages: ChatMessage[], _tools: Record<string, LlmToolDefinition>): Promise<LlmChatResult> {
+  async chat(messages: ChatMessage[], _tools: Record<string, LlmToolDefinition>, _signal?: AbortSignal): Promise<LlmChatResult> {
     this.calls.push([...messages]);
     const response = this.script[Math.min(this.cursor++, this.script.length - 1)];
     if (!response) return { text: 'Không có phản hồi.' };

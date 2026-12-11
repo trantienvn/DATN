@@ -12,6 +12,9 @@ import type { AgentTool } from '../tools/tool-types.js';
 export interface AgentRunOptions {
   userId: string;
   prompt: string;
+  signal?: AbortSignal;
+  onText?: (text: string) => void;
+  onTool?: (call: { toolName: string; arguments: unknown; result?: unknown; status: 'SUCCESS' | 'ERROR' | 'DENIED'; durationMs: number }) => Promise<void> | void;
 }
 
 export interface AgentRunResult {
@@ -28,7 +31,7 @@ export class AgentLoop {
     private readonly toolDefinitions: Record<string, LlmToolDefinition>,
   ) {}
 
-  async run({ userId, prompt }: AgentRunOptions): Promise<AgentRunResult> {
+  async run({ userId, prompt, signal, onText, onTool }: AgentRunOptions): Promise<AgentRunResult> {
     const messages: ChatMessage[] = [
       { role: 'system', content: AGENT_SYSTEM_PROMPT },
       { role: 'user', content: prompt },
@@ -37,10 +40,13 @@ export class AgentLoop {
     let validationFailures = 0;
 
     while (rounds < MAX_TOOL_ROUNDS) {
-      const response = await this.llm.chat(messages, this.toolDefinitions);
+      if (signal?.aborted) return { text: '', logs: this.logger.entries(), rounds };
+      const response = await this.llm.chat(messages, this.toolDefinitions, signal);
       if (response.assistantMessage) messages.push(response.assistantMessage);
       if (!response.toolCalls?.length) {
-        return { text: response.text ?? 'Tôi chưa có câu trả lời.', logs: this.logger.entries(), rounds };
+        const text = response.text ?? 'Tôi chưa có câu trả lời.';
+        onText?.(text);
+        return { text, logs: this.logger.entries(), rounds };
       }
 
       rounds += 1;
@@ -59,10 +65,11 @@ export class AgentLoop {
             result = { status: 'ERROR', error: validated.error };
           } else {
             validationFailures = 0;
-            result = await tool.execute({ userId }, validated.value);
+            result = await tool.execute({ userId, signal }, validated.value);
           }
         }
 
+        await onTool?.({ toolName: call.name, arguments: call.input, result: result.data ?? result.error, status: result.status, durationMs: Date.now() - startedAt });
         this.logger.log({
           toolName: call.name,
           arguments: call.input,
