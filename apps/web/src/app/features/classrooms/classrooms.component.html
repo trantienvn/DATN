@@ -1,0 +1,229 @@
+<div class="page-shell">
+  @if (classroom()) {
+    <section class="detail-view">
+      <button class="back focus-ring" type="button" (click)="backToList()">← Danh sách lớp học</button>
+      <div class="detail-heading">
+        <div>
+          <p class="context">{{ roleLabel() }} / Lớp học</p>
+          <h1>{{ classroom()?.name }}</h1>
+          <p class="teacher">Giảng viên: {{ classroom()?.teacher?.fullName }}</p>
+        </div>
+        @if (isTeacher() && classroom()?.joinCode) {
+          <div class="code-box">
+            <span>Mã tham gia lớp</span>
+            <strong>{{ classroom()?.joinCode }}</strong>
+            <button type="button" (click)="copyJoinCode()">{{ copied() ? 'Đã sao chép' : 'Sao chép' }}</button>
+          </div>
+        }
+      </div>
+
+      <div class="tabs" role="tablist">
+        @if (isTeacher()) {
+          <button type="button" role="tab" class="focus-ring" [attr.aria-selected]="activeTab() === 'students'" [class.selected]="activeTab() === 'students'" (click)="setTab('students')">Sinh viên <span>{{ students().length }}</span></button>
+        }
+        <button type="button" role="tab" class="focus-ring" [attr.aria-selected]="activeTab() === 'chapters'" [class.selected]="activeTab() === 'chapters'" (click)="setTab('chapters')">Chương <span>{{ chapters().length }}</span></button>
+        @if (isTeacher()) {
+          <button type="button" role="tab" class="focus-ring" [attr.aria-selected]="activeTab() === 'questions'" [class.selected]="activeTab() === 'questions'" (click)="setTab('questions')">Ngân hàng câu hỏi <span>{{ questions().length }}</span></button>
+          <button type="button" role="tab" class="focus-ring" [attr.aria-selected]="activeTab() === 'documents'" [class.selected]="activeTab() === 'documents'" (click)="setTab('documents')">Tài liệu <span>{{ documents().length }}</span></button>
+        }
+      </div>
+
+      @if (activeTab() === 'students' && isTeacher()) {
+        <section class="panel">
+          <div class="panel-head">
+            <div><h2>Danh sách sinh viên</h2><p>Thành viên đã tham gia lớp học</p></div>
+            <span class="count">{{ students().length }} sinh viên</span>
+          </div>
+          @if (students().length) {
+            <div class="student-table">
+              <div class="table-row table-head"><span>SINH VIÊN</span><span>EMAIL</span><span>NGÀY THAM GIA</span></div>
+              @for (student of students(); track student.id) {
+                <div class="table-row">
+                  <div class="student-name"><span class="avatar-circle avatar">{{ initials(student.fullName) }}</span><strong>{{ student.fullName }}</strong></div>
+                  <span>{{ student.email }}</span>
+                  <span>{{ student.joinedAt | date:'dd/MM/yyyy' }}</span>
+                </div>
+              }
+            </div>
+          } @else {
+            <div class="empty"><span class="empty-icon">♧</span><strong>Chưa có sinh viên</strong><p>Chia sẻ mã tham gia để sinh viên vào lớp.</p></div>
+          }
+        </section>
+      }
+
+      @if (activeTab() === 'questions' && isTeacher()) {
+        <section class="panel">
+          <div class="panel-head">
+            <div><h2>Ngân hàng câu hỏi</h2><p>Câu hỏi đã duyệt và câu hỏi nháp của lớp</p></div>
+            <div class="question-toolbar">
+              <select class="toolbar-select" [value]="questionStatus()" (change)="questionStatus.set(inputValue($event)); loadQuestions()">
+                <option value="">Tất cả trạng thái</option>
+                <option value="DRAFT">Nháp</option>
+                <option value="APPROVED">Đã duyệt</option>
+              </select>
+              <button class="btn-primary small" type="button" (click)="openQuestionDialog()">Thêm câu hỏi</button>
+            </div>
+          </div>
+          @if (questions().length) {
+            <div class="chapter-list">
+              @for (question of questions(); track question.id) {
+                <div class="chapter-row">
+                  <span class="chapter-index">{{ question.type === 'TRUE_FALSE' ? 'TF' : 'Q' }}</span>
+                  <div><strong>{{ question.content }}</strong><small class="question-meta">{{ question.difficulty }} · {{ question.status }}</small></div>
+                  <button class="btn-text-action" type="button" (click)="openQuestionDialog(question)">Sửa</button>
+                  @if (question.status === 'DRAFT') {
+                    <button class="btn-text-action" type="button" (click)="approveQuestion(question)">Duyệt</button>
+                  }
+                  <button class="btn-text-action danger" type="button" (click)="deleteQuestion(question)">Xóa</button>
+                </div>
+              }
+            </div>
+          } @else {
+            <div class="empty"><strong>Chưa có câu hỏi</strong><p>Hãy tạo câu hỏi cho lớp học này.</p></div>
+          }
+        </section>
+      }
+
+      @if (activeTab() === 'documents' && isTeacher()) {
+        <section class="panel">
+          <div class="panel-head">
+            <div><h2>Tài liệu</h2><p>Văn bản dùng làm nguồn cho ngân hàng câu hỏi</p></div>
+            <label class="btn-text-action">Tải tài liệu<input type="file" hidden accept=".pdf,.docx,.txt" (change)="uploadDocument($event)" /></label>
+          </div>
+          @if (documents().length) {
+            <div class="chapter-list">
+              @for (document of documents(); track document.id) {
+                <div class="chapter-row">
+                  <span class="chapter-index">📄</span>
+                  <div><strong>{{ document.fileName }}</strong><small class="question-meta">{{ document.textLength }} ký tự · {{ document.mimeType }}</small></div>
+                </div>
+              }
+            </div>
+          } @else {
+            <div class="empty"><strong>Chưa có tài liệu</strong><p>Tải PDF, DOCX hoặc TXT tối đa 10 MB.</p></div>
+          }
+        </section>
+      }
+
+      @if (activeTab() === 'chapters') {
+        <section class="panel">
+          <div class="panel-head">
+            <div><h2>Chương học</h2><p>Nội dung được sắp xếp theo thứ tự giảng dạy</p></div>
+            @if (isTeacher()) {
+              <button class="btn-primary small" type="button" (click)="chapterDialog.set(true)">Thêm chương</button>
+            }
+          </div>
+          @if (chapters().length) {
+            <div class="chapter-list">
+              @for (chapter of chapters(); track chapter.id) {
+                <div class="chapter-row"><span class="chapter-index">{{ chapter.orderIndex }}</span><strong>{{ chapter.name }}</strong><span class="chapter-meta">Chương học</span></div>
+              }
+            </div>
+          } @else {
+            <div class="empty"><span class="empty-icon">▤</span><strong>Chưa có chương học</strong><p>{{ isTeacher() ? 'Thêm chương đầu tiên cho lớp này.' : 'Giảng viên chưa thêm chương học.' }}</p></div>
+          }
+        </section>
+      }
+    </section>
+  } @else {
+    <section class="list-view">
+      <div class="title-row">
+        <div>
+          <p class="context">{{ roleLabel() }} / Không gian học tập</p>
+          <h1>{{ isTeacher() ? 'Lớp học của tôi' : 'Lớp học của bạn' }}</h1>
+          <p class="intro">{{ isTeacher() ? 'Tổ chức nội dung và theo dõi danh sách sinh viên.' : 'Các lớp học bạn đã tham gia sẽ xuất hiện tại đây.' }}</p>
+        </div>
+        <button class="btn-primary" type="button" (click)="openMainDialog()">{{ isTeacher() ? '＋  Tạo lớp' : '＋  Tham gia lớp' }}</button>
+      </div>
+      @if (error()) { <p class="error-message" role="alert">{{ error() }}</p> }
+      @if (loading()) { <div class="loading">Đang tải lớp học…</div> }
+      @else if (classrooms().length) {
+        <div class="class-table">
+          <div class="class-row class-head"><span>TÊN LỚP HỌC</span><span>{{ isTeacher() ? 'MÃ THAM GIA' : 'GIẢNG VIÊN' }}</span><span>THÀNH VIÊN</span><span>NỘI DUNG</span><span></span></div>
+          @for (item of classrooms(); track item.id) {
+            <button class="class-row class-item focus-ring" type="button" (click)="openClassroom(item)">
+              <span class="class-title"><span class="class-avatar">{{ initials(item.name) }}</span><span><strong>{{ item.name }}</strong><small>{{ item.createdAt | date:'dd/MM/yyyy' }}</small></span></span>
+              <span class="table-value">{{ isTeacher() ? item.joinCode : item.teacher?.fullName }}</span>
+              <span class="table-value">{{ item.studentCount ?? item._count?.enrollments ?? 0 }} sinh viên</span>
+              <span class="table-value">{{ item.chapterCount ?? item._count?.chapters ?? 0 }} chương</span>
+              <span class="open-arrow">↗</span>
+            </button>
+          }
+        </div>
+      } @else {
+        <div class="empty-list">
+          <span class="empty-icon">⌂</span>
+          <h2>{{ isTeacher() ? 'Tạo lớp học đầu tiên' : 'Bạn chưa tham gia lớp học' }}</h2>
+          <p>{{ isTeacher() ? 'Tạo một lớp để chia sẻ mã tham gia và bắt đầu tổ chức nội dung.' : 'Nhập mã tham gia do giảng viên cung cấp để vào lớp.' }}</p>
+          <button class="btn-text-action" type="button" (click)="openMainDialog()">{{ isTeacher() ? 'Tạo lớp mới' : 'Nhập mã tham gia' }} <span>→</span></button>
+        </div>
+      }
+    </section>
+  }
+
+  @if (mainDialog()) {
+    <div class="overlay" (click)="closeDialog()" (keydown.escape)="closeDialog()">
+      <section class="dialog" role="dialog" aria-modal="true" [attr.aria-labelledby]="createdClassroom() ? 'created-title' : 'dialog-title'" (click)="$event.stopPropagation()">
+        <button class="close" type="button" aria-label="Đóng" (click)="closeDialog()">×</button>
+        @if (createdClassroom()) {
+          <div class="success-mark">✓</div><p class="context">ĐÃ TẠO LỚP HỌC</p><h2 id="created-title">{{ createdClassroom()?.name }}</h2><p class="dialog-copy">Chia sẻ mã này với sinh viên để họ tham gia lớp học.</p>
+          <div class="large-code">{{ createdClassroom()?.joinCode }}</div>
+          <button class="btn-primary full" type="button" (click)="copyCreatedCode()">{{ copied() ? 'Đã sao chép mã' : 'Sao chép mã tham gia' }}</button>
+          <button class="btn-quiet full" type="button" (click)="showCreatedClassroom()">Mở lớp học</button>
+        } @else if (isTeacher()) {
+          <p class="context">LỚP HỌC MỚI</p><h2 id="dialog-title">Tạo lớp học</h2><p class="dialog-copy">Đặt tên cho lớp. Mã tham gia sẽ được tạo tự động.</p>
+          <label for="class-name">Tên lớp học</label><input id="class-name" [value]="className()" (input)="className.set(inputValue($event))" maxlength="100" placeholder="Ví dụ: Toán học 10A" autofocus />
+          @if (dialogError()) { <p class="error-message" role="alert">{{ dialogError() }}</p> }
+          <button class="btn-primary full" type="button" [disabled]="saving() || !className().trim()" (click)="createClassroom()">{{ saving() ? 'Đang tạo…' : 'Tạo lớp' }}</button>
+        } @else {
+          <p class="context">THAM GIA LỚP HỌC</p><h2 id="dialog-title">Nhập mã lớp</h2><p class="dialog-copy">Nhập mã 8 ký tự do giảng viên cung cấp.</p>
+          <label for="join-code">Mã tham gia</label><input id="join-code" [value]="joinCode()" (input)="joinCode.set(inputValue($event).toUpperCase())" maxlength="8" placeholder="VD: 7KQ4M8PX" autocomplete="off" />
+          @if (dialogError()) { <p class="error-message" role="alert">{{ dialogError() }}</p> }
+          <button class="btn-primary full" type="button" [disabled]="saving() || joinCode().trim().length !== 8" (click)="joinClassroom()">{{ saving() ? 'Đang tham gia…' : 'Tham gia lớp' }}</button>
+        }
+      </section>
+    </div>
+  }
+
+  @if (questionDialog()) {
+    <div class="overlay" (click)="questionDialog.set(false)" (keydown.escape)="questionDialog.set(false)">
+      <section class="dialog question-dialog" role="dialog" aria-modal="true" aria-labelledby="question-dialog-title" (click)="$event.stopPropagation()">
+        <div class="dialog-head">
+          <div><p class="context">NGÂN HÀNG CÂU HỎI</p><h2 id="question-dialog-title">{{ editingQuestion() ? 'Sửa câu hỏi' : 'Tạo câu hỏi' }}</h2></div>
+          <button class="close" type="button" aria-label="Đóng" (click)="questionDialog.set(false)">×</button>
+        </div>
+        <div class="field"><label for="question-content">Nội dung</label><textarea id="question-content" [value]="questionContent()" (input)="questionContent.set(inputValue($event))" maxlength="2000"></textarea></div>
+        <div class="question-settings">
+          <div class="field"><label for="question-type">Loại câu hỏi</label><select id="question-type" [value]="questionType()" (change)="changeQuestionType($event)"><option value="SINGLE_CHOICE">Một đáp án</option><option value="MULTIPLE_CHOICE">Nhiều đáp án</option><option value="TRUE_FALSE">Đúng / Sai</option></select></div>
+          <div class="field"><label for="question-difficulty">Độ khó</label><select id="question-difficulty" [value]="questionDifficulty()" (change)="changeQuestionDifficulty($event)"><option value="EASY">Dễ</option><option value="MEDIUM">Trung bình</option><option value="HARD">Khó</option></select></div>
+        </div>
+        <div class="option-editor">
+          @for (option of questionOptions(); track $index) {
+            <div class="option-row">
+              <input [value]="option.content" (input)="updateOption($index, inputValue($event))" placeholder="Nội dung đáp án">
+              <label class="correct-choice"><input type="{{ questionType() === 'MULTIPLE_CHOICE' ? 'checkbox' : 'radio' }}" name="correct-option" [checked]="option.isCorrect" (change)="toggleOption($index)"><span>Đúng</span></label>
+              @if (questionType() !== 'TRUE_FALSE' && questionOptions().length > 2) {
+                <button class="remove-option" type="button" aria-label="Xóa đáp án" (click)="removeOption($index)">×</button>
+              }
+            </div>
+          }
+        </div>
+        <button class="btn-quiet add-option" type="button" (click)="addOption()">+ Thêm đáp án</button>
+        @if (dialogError()) { <p class="error-message" role="alert">{{ dialogError() }}</p> }
+        <button class="btn-primary full save-question" type="button" [disabled]="saving()" (click)="saveQuestion()">{{ saving() ? 'Đang lưu…' : 'Lưu câu hỏi' }}</button>
+      </section>
+    </div>
+  }
+
+  @if (chapterDialog()) {
+    <div class="overlay" (click)="chapterDialog.set(false)" (keydown.escape)="chapterDialog.set(false)">
+      <section class="dialog" role="dialog" aria-modal="true" aria-labelledby="chapter-dialog-title" (click)="$event.stopPropagation()">
+        <button class="close" type="button" aria-label="Đóng" (click)="chapterDialog.set(false)">×</button>
+        <p class="context">NỘI DUNG LỚP HỌC</p><h2 id="chapter-dialog-title">Thêm chương</h2><p class="dialog-copy">Tên chương sẽ hiển thị với tất cả thành viên trong lớp.</p>
+        <label for="chapter-name">Tên chương</label><input id="chapter-name" [value]="chapterName()" (input)="chapterName.set(inputValue($event))" maxlength="100" placeholder="Ví dụ: Hàm số và đồ thị" autofocus />
+        @if (dialogError()) { <p class="error-message" role="alert">{{ dialogError() }}</p> }
+        <button class="btn-primary full" type="button" [disabled]="saving() || !chapterName().trim()" (click)="addChapter()">{{ saving() ? 'Đang lưu…' : 'Lưu chương' }}</button>
+      </section>
+    </div>
+  }
+</div>

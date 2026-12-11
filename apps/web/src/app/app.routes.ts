@@ -4,6 +4,7 @@ import { LoginComponent } from './features/login/login.component';
 import { AdminLayoutComponent } from './layouts/admin/admin-layout.component';
 import { TeacherLayoutComponent } from './layouts/teacher/teacher-layout.component';
 import { StudentLayoutComponent } from './layouts/student/student-layout.component';
+import { DashboardHomeComponent } from './layouts/dashboard-home.component';
 import { ClassroomsComponent } from './features/classrooms/classrooms.component';
 
 export const appRoutes: Routes = [
@@ -13,42 +14,31 @@ export const appRoutes: Routes = [
     component: AdminLayoutComponent,
     canActivate: [authGuard, roleGuard],
     data: { roles: ['ADMIN'] },
+    children: [
+      { path: '', component: DashboardHomeComponent, data: { breadcrumb: 'Tổng quan' } },
+    ],
   },
   {
     path: 'teacher',
     component: TeacherLayoutComponent,
     canActivate: [authGuard, roleGuard],
     data: { roles: ['TEACHER'] },
-  },
-  {
-    path: 'teacher/classrooms',
-    component: ClassroomsComponent,
-    canActivate: [authGuard, roleGuard],
-    data: { roles: ['TEACHER'] },
-  },
-  {
-    path: 'teacher/classrooms/:id',
-    component: ClassroomsComponent,
-    canActivate: [authGuard, roleGuard],
-    data: { roles: ['TEACHER'] },
+    children: [
+      { path: '', component: DashboardHomeComponent, data: { breadcrumb: 'Tổng quan' } },
+      { path: 'classrooms', component: ClassroomsComponent, data: { breadcrumb: 'Lớp học' } },
+      { path: 'classrooms/:id', component: ClassroomsComponent, data: { breadcrumb: 'Chi tiết lớp học' } },
+    ],
   },
   {
     path: 'student',
     component: StudentLayoutComponent,
     canActivate: [authGuard, roleGuard],
     data: { roles: ['STUDENT'] },
-  },
-  {
-    path: 'student/classrooms',
-    component: ClassroomsComponent,
-    canActivate: [authGuard, roleGuard],
-    data: { roles: ['STUDENT'] },
-  },
-  {
-    path: 'student/classrooms/:id',
-    component: ClassroomsComponent,
-    canActivate: [authGuard, roleGuard],
-    data: { roles: ['STUDENT'] },
+    children: [
+      { path: '', component: DashboardHomeComponent, data: { breadcrumb: 'Tổng quan' } },
+      { path: 'classrooms', component: ClassroomsComponent, data: { breadcrumb: 'Lớp học' } },
+      { path: 'classrooms/:id', component: ClassroomsComponent, data: { breadcrumb: 'Chi tiết lớp học' } },
+    ],
   },
   { path: '', pathMatch: 'full', redirectTo: 'login' },
   { path: '**', redirectTo: 'login' },

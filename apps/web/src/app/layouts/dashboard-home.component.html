@@ -1,0 +1,54 @@
+<section class="content">
+  @if (role() !== 'ADMIN') {
+    <div class="card classroom-link">
+      <span>Lớp học</span>
+      <a class="focus-ring" [routerLink]="['/', role().toLowerCase(), 'classrooms']">Mở danh sách lớp học</a>
+    </div>
+  }
+  <div class="welcome">
+    <div>
+      <p class="eyebrow">THỨ HAI, 07 THÁNG 12, 2026</p>
+      <h1>{{ greeting() }}</h1>
+      <p class="subtitle">Chào mừng bạn đến với không gian học tập và khảo thí.</p>
+    </div>
+    <div class="welcome-art"><span>✦</span><i>✧</i><b>◌</b></div>
+  </div>
+  <div class="section-heading">
+    <div>
+      <h2>Không gian của bạn</h2>
+      <p>Các công cụ sẽ sớm được cập nhật tại đây.</p>
+    </div>
+    <span class="tag">BẢN XEM TRƯỚC</span>
+  </div>
+  <div class="cards">
+    <article class="card feature-card">
+      <div class="feature-icon blue">⌘</div>
+      <span class="card-kicker">QUẢN LÝ</span>
+      <h3>{{ primaryTitle() }}</h3>
+      <p>{{ primaryDescription() }}</p>
+      <span class="coming">SẮP RA MẮT <span>→</span></span>
+    </article>
+    <article class="card feature-card">
+      <div class="feature-icon mint">▤</div>
+      <span class="card-kicker">HỌC TẬP</span>
+      <h3>{{ secondaryTitle() }}</h3>
+      <p>{{ secondaryDescription() }}</p>
+      <span class="coming">SẮP RA MẮT <span>→</span></span>
+    </article>
+    <article class="card feature-card assistant">
+      <div class="feature-icon violet">✳</div>
+      <span class="card-kicker">AI ASSISTANT</span>
+      <h3>Trợ lý AI</h3>
+      <p>Đang trong quá trình phát triển để hỗ trợ bạn tốt hơn.</p>
+      <span class="coming">SẮP RA MẮT <span>→</span></span>
+    </article>
+  </div>
+  <div class="card notice">
+    <div class="notice-icon">i</div>
+    <div>
+      <strong>Nền tảng đang được hoàn thiện</strong>
+      <p>Đây là phiên bản nền tảng ban đầu. Các tính năng lớp học và bài thi sẽ được bổ sung trong những phiên bản tiếp theo.</p>
+    </div>
+  </div>
+  <footer>© 2026 Trắc Nghiệm <span>·</span> Nền tảng học tập thông minh</footer>
+</section>

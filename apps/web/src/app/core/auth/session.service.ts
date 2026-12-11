@@ -56,8 +56,8 @@ export class SessionService {
   navigateByRole(role: UserRole): void {
     const destination = {
       ADMIN: '/admin',
-      TEACHER: '/teacher/classrooms',
-      STUDENT: '/student/classrooms',
+      TEACHER: '/teacher',
+      STUDENT: '/student',
     }[role];
     void this.router.navigate([destination]);
   }

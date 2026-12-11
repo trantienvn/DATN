@@ -52,3 +52,14 @@
 **Decision:** `GET /assignments` returns role-specific fields from one endpoint. Teacher responses include status and classroom; student responses include only display metadata and `canStart`.
 
 **Ambiguity:** API-23 through API-30 are implemented as the eight operations in this task. `effectiveStatus` is derived while reading and is not written back to `Assignment.status`; no scheduler is included.
+
+## Frontend layout shell and toggleable navigation
+
+**Decision:** Make `DashboardLayoutComponent` a persistent router shell with `<router-outlet />`, move the overview content into `DashboardHomeComponent`, and nest role pages (`''`, `'classrooms'`, `'classrooms/:id'`) as child routes under `/admin`, `/teacher`, and `/student` in `app.routes.ts` (removing the duplicate header from `ClassroomsComponent`).
+
+**Why:** Keeping the sidebar and topbar in the parent route shell preserves navigation state and avoids duplicating header/logout chrome across feature pages. Driving topbar breadcrumbs from route `data['breadcrumb']` and sidebar items from the current role prevents broken links (e.g., `/admin/classrooms` is omitted until an admin classrooms route exists).
+
+**Decision:** Manage sidebar visibility with separate desktop (`desktopNavOpen`, persisted in `localStorage` under `aoe.navOpen` guarded by `isPlatformBrowser`) and mobile (`mobileNavOpen`, off-canvas drawer below `850px` with backdrop, `Escape` key, and auto-close on navigation) signals.
+
+**Why:** Desktop users benefit from collapsing the sidebar to reclaim horizontal space and keeping that preference across reloads, while mobile users need an overlay drawer that starts closed so it does not obstruct content or trap focus when resizing across the `850px` breakpoint.
+

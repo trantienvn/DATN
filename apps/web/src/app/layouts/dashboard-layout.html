@@ -1,0 +1,89 @@
+<div
+  class="shell"
+  [class.nav-collapsed]="!desktopNavOpen()"
+  [class.mobile-nav-open]="mobileNavOpen()"
+>
+  @if (mobileNavOpen()) {
+    <div class="nav-backdrop" aria-hidden="true" (click)="closeMobileNav()"></div>
+  }
+
+  <aside id="app-sidebar" class="sidebar" aria-label="Điều hướng chính">
+    <div class="sidebar-head">
+      <a
+        class="brand focus-ring"
+        [routerLink]="['/', role().toLowerCase()]"
+        aria-label="Trang chủ"
+        (click)="closeMobileNav()"
+      >
+        <span class="brand-mark">T</span>
+        <span>Trắc Nghiệm<span class="brand-dot">.</span></span>
+      </a>
+      <button
+        class="close-mobile focus-ring"
+        type="button"
+        aria-label="Đóng thanh điều hướng"
+        (click)="closeMobileNav()"
+      >
+        ×
+      </button>
+    </div>
+
+    <div class="side-label">KHÔNG GIAN LÀM VIỆC</div>
+    <nav class="nav-list">
+      @for (item of navItems(); track item.label) {
+        <a
+          class="nav-item focus-ring"
+          [routerLink]="item.link"
+          routerLinkActive="active"
+          [routerLinkActiveOptions]="{ exact: item.exact }"
+          (click)="closeMobileNav()"
+        >
+          <span class="nav-icon" aria-hidden="true">{{ item.icon }}</span>
+          <span>{{ item.label }}</span>
+        </a>
+      }
+    </nav>
+
+    <div class="side-bottom">
+      <div class="avatar-circle user-avatar">{{ initials() }}</div>
+      <div class="user-info">
+        <strong>{{ session.user()?.fullName ?? roleLabel() }}</strong>
+        <span>{{ roleLabel() }}</span>
+      </div>
+      <button class="logout focus-ring" type="button" (click)="session.logout()" aria-label="Đăng xuất">↗</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button
+          class="nav-toggle focus-ring"
+          type="button"
+          aria-controls="app-sidebar"
+          [attr.aria-expanded]="isNavOpen()"
+          [attr.aria-label]="isNavOpen() ? 'Ẩn thanh điều hướng' : 'Hiện thanh điều hướng'"
+          (click)="toggleNav()"
+        >
+          <svg viewBox="0 0 20 20" width="16" height="16" fill="none" aria-hidden="true">
+            <path
+              d="M3 5h14M3 10h14M3 15h14"
+              stroke="currentColor"
+              stroke-width="1.7"
+              stroke-linecap="round"
+            />
+          </svg>
+        </button>
+        <div class="breadcrumb">{{ roleLabel() }} <span>/</span> {{ sectionLabel() }}</div>
+      </div>
+      <div class="top-actions">
+        <span class="status-dot"></span>
+        <span>Hệ thống hoạt động</span>
+      </div>
+    </header>
+
+    <div class="page-outlet">
+      <router-outlet />
+    </div>
+  </main>
+</div>
