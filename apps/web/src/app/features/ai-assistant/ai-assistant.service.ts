@@ -1,53 +1,49 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { environment } from '../../../environments/environment';
-import type { ApiResponse } from '../../core/auth/auth.models';
-import { lastValueFrom, fromEvent } from 'rxjs';
-import { map, takeUntil } from 'rxjs/operators';
-import type { Chapter, Classroom, Question } from '../../features/classrooms/classroom.models';
-
-interface ApiMessage {
-  content: string;
-}
-
-interface SseMessage {
-  event: string;
-  data: any;
-}
+import { lastValueFrom } from 'rxjs';
+import { map } from 'rxjs/operators';
 
 @Injectable({ providedIn: 'root' })
 export class AiAssistantService {
   private readonly baseUrl = `${environment.apiBaseUrl}/agent`;
-  private sseController: AbortController | null = null;
 
   constructor(private readonly http: HttpClient) {}
 
-  async listSessions(page = 1, limit = 20): Promise<{ data: { id: string; title: string }[]; pagination: { page: number; limit: number; total: number; totalPages: number } }> {
-    return this.http.get<ApiResponse<{ data: { id: string; title: string }[]; pagination: any }> >(`${this.baseUrl}/sessions`, { params: new HttpParams().set('page', page.toString()).set('limit', limit.toString()) }).pipe(
-      map((res) => res.data)
-    ) as Promise<any>;
+  async listSessions(page = 1, limit = 20): Promise<any> {
+    return lastValueFrom(
+      this.http.get(`${this.baseUrl}/sessions`, {
+        params: new HttpParams().set('page', page.toString()).set('limit', limit.toString()),
+      }).pipe(map((res) => res))
+    );
   }
 
-  async createSession(title?: string): Promise<{ id: string; title: string }> {
-    return this.http.post<ApiResponse<{ id: string; title: string }> >(`${this.baseUrl}/sessions`, { title }).pipe(
-      map((res) => res.data)
-    ) as Promise<any>;
+  async createSession(title?: string): Promise<any> {
+    return lastValueFrom(
+      this.http.post(`${this.baseUrl}/sessions`, { title }).pipe(map((res) => res))
+    );
   }
 
   async sendMessage(sessionId: string, content: string): Promise<void> {
-    return lastValueFrom(this.http.post<void>(`${this.baseUrl}/sessions/${sessionId}/messages`, { content }));
+    await lastValueFrom(
+      this.http.post(`${this.baseUrl}/sessions/${sessionId}/messages`, { content })
+    );
   }
 
-  async listMessages(sessionId: string, page = 1, limit = 20): Promise<{ data: { role: string; content: string }[]; pagination: any }> {
-    return this.http.get<ApiResponse<{ data: { role: string; content: string }[]; pagination: any }> >(`${this.baseUrl}/sessions/${sessionId}/messages`, { params: new HttpParams().set('page', page.toString()).set('limit', limit.toString()) }).pipe(
-      map((res) => res.data)
-    ) as Promise<any>;
+  async listMessages(sessionId: string, page = 1, limit = 20): Promise<any> {
+    return lastValueFrom(
+      this.http.get(`${this.baseUrl}/sessions/${sessionId}/messages`, {
+        params: new HttpParams().set('page', page.toString()).set('limit', limit.toString()),
+      }).pipe(map((res) => res))
+    );
   }
 
-  async listDocuments(classroomId: string): Promise<{ id: string; fileName: string }[]> {
-    return this.http.get<ApiResponse<{ data: { id: string; fileName: string }[] }> >(`${environment.apiBaseUrl}/classrooms/${classroomId}/documents`).pipe(
-      map((res) => res.data)
-    ) as Promise<any>;
+  async listDocuments(classroomId: string): Promise<any> {
+    return lastValueFrom(
+      this.http.get(`${environment.apiBaseUrl}/classrooms/${classroomId}/documents`).pipe(
+        map((res) => res)
+      )
+    );
   }
 
   async getSseStream(sessionId: string): Promise<MessageEvent[]> {
@@ -65,20 +61,21 @@ export class AiAssistantService {
     });
   }
 
-  async fetchRecentMessages(sessionId: string): Promise<{ role: string; content: string }[]> {
+  async fetchRecentMessages(sessionId: string): Promise<any> {
     const res = await this.listMessages(sessionId);
-    return res.data;
+    return res.data ?? [];
   }
 
-  fetchChapterNames(classroomId: string): Promise<{ id: string; name: string }[]> {
-    return this.http.get<ApiResponse<{ data: { id: string; name: string }[] }> >(`${environment.apiBaseUrl}/classrooms/${classroomId}/chapters`).pipe(
-      map((res) => res.data)
-    ) as Promise<any>;
+  fetchChapterNames(classroomId: string): Promise<any> {
+    return lastValueFrom(
+      this.http.get(`${environment.apiBaseUrl}/classrooms/${classroomId}/chapters`).pipe(
+        map((res) => res)
+      )
+    );
   }
 
-  parseSseEvents(text: string): SseMessage[] {
-    const messages: SseMessage[] = [];
-    // Parse đơn giản theo format text/event-stream
+  parseSseEvents(text: string): { event: string; data: any }[] {
+    const messages: { event: string; data: any }[] = [];
     const parts = text.split('\n\n');
     let currentEvent: string | null = null;
     let currentData: string = '';
@@ -99,7 +96,6 @@ export class AiAssistantService {
         currentData = '';
       }
     }
-    // Xử lý phần còn lại
     if (currentEvent && currentData) {
       try {
         messages.push({ event: currentEvent, data: JSON.parse(currentData) });
@@ -107,7 +103,6 @@ export class AiAssistantService {
         messages.push({ event: currentEvent, data: { raw: currentData } });
       }
     }
-
     return messages;
   }
 

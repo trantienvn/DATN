@@ -4,10 +4,10 @@ import { FormsModule } from '@angular/forms';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { AiAssistantService } from './ai-assistant.service';
-import { ChatMessageComponent } from '../shared/chat-message/chat-message.component';
-import { ToolStepComponent } from '../shared/tool-step/tool-step.component';
-import { ConfirmationCardComponent } from '../shared/confirmation-card/confirmation-card.component';
-import { ToolLogPanelComponent } from '../shared/tool-log-panel/tool-log-panel.component';
+import { ChatMessageComponent } from './shared/chat-message/chat-message.component';
+import { ToolStepComponent } from './shared/tool-step/tool-step.component';
+import { ConfirmationCardComponent } from './shared/confirmation-card/confirmation-card.component';
+import { ToolLogPanelComponent } from './shared/tool-log-panel/tool-log-panel.component';
 
 @Component({
   selector: 'app-ai-assistant',
@@ -49,7 +49,7 @@ export class AiAssistantComponent implements OnInit, OnDestroy {
     this.destroy$.complete();
   }
 
-  async loadSessions(): void {
+  async loadSessions(): Promise<void> {
     const res = await this.aiService.listSessions();
     this.sessions.set(res.data ?? []);
   }
@@ -68,11 +68,6 @@ export class AiAssistantComponent implements OnInit, OnDestroy {
     this.confirmation.set(null);
     this.loadMessages(session.id);
     this.loadClassroomOptions(session.id);
-  }
-
-  private async loadMessages(sessionId: string): Promise<void> {
-    const res = await this.aiService.fetchRecentMessages(sessionId);
-    this.messages.set(res);
   }
 
   private async loadClassroomOptions(_sessionId: string): Promise<void> {

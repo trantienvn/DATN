@@ -6,7 +6,7 @@ import { TeacherLayoutComponent } from './layouts/teacher/teacher-layout.compone
 import { StudentLayoutComponent } from './layouts/student/student-layout.component';
 import { DashboardHomeComponent } from './layouts/dashboard-home.component';
 import { ClassroomsComponent } from './features/classrooms/classrooms.component';
-
+import { AiAssistantComponent } from './features/ai-assistant/ai-assistant.component';
 export const appRoutes: Routes = [
   { path: 'login', component: LoginComponent },
   {

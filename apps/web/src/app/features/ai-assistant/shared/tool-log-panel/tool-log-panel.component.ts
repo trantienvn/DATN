@@ -1,5 +1,5 @@
 import { Component, OnInit } from '@angular/core';
-import { AiAssistantService } from '../ai-assistant.service';
+import { AiAssistantService } from '../../ai-assistant.service';
 
 @Component({
   selector: 'app-tool-log-panel',
