@@ -8,7 +8,7 @@ export async function executeOwnedTool<T>(
   input: unknown,
   inputSchema: ZodType<T>,
   access: ClassroomAccessService,
-  run: (parsed: T, context: AgentToolContext) => Promise<unknown>,
+  run: (parsed: T) => Promise<unknown>,
 ): Promise<AgentToolResult> {
   const parsed = inputSchema.safeParse(input);
   if (!parsed.success) return { status: 'ERROR', error: parsed.error.message };
@@ -20,7 +20,7 @@ export async function executeOwnedTool<T>(
   }
 
   try {
-    return { status: 'SUCCESS', data: await run(parsed.data, context) };
+    return { status: 'SUCCESS', data: await run(parsed.data) };
   } catch (error) {
     return { status: 'ERROR', error: error instanceof Error ? error.message : 'Tool failed' };
   }

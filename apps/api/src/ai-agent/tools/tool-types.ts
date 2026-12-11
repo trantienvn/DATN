@@ -4,7 +4,6 @@ export type ToolStatus = 'SUCCESS' | 'ERROR' | 'DENIED';
 
 export interface AgentToolContext {
   userId: string;
-  signal?: AbortSignal;
 }
 
 export interface AgentToolResult {

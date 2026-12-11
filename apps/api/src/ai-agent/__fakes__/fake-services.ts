@@ -48,10 +48,10 @@ export class FakeClassroomAccessService implements ClassroomAccessService {
 }
 
 export class FakeQuestionBankService implements QuestionBankService {
-  async search(input: SearchQuestionBankInput, _userId: string): Promise<Question[]> {
+  async search(input: SearchQuestionBankInput): Promise<Question[]> {
     return fakeQuestions
       .filter((_question, index) => index < 30)
-      .filter((question) => !input.chapterId || question.chapter?.id === input.chapterId)
+      .filter((question) => !input.chapterId || question.chapter.id === input.chapterId)
       .filter((question) => !input.type || question.type === input.type)
       .filter((question) => !input.difficulty || question.difficulty === input.difficulty)
       .slice(0, input.limit);
@@ -59,7 +59,7 @@ export class FakeQuestionBankService implements QuestionBankService {
 }
 
 export class FakeResultsService implements ResultsService {
-  async getResults(classroomId: string, assignmentId = ASSIGNMENT_A_ID, _userId?: string): Promise<ClassResults> {
+  async getResults(classroomId: string, assignmentId = ASSIGNMENT_A_ID): Promise<ClassResults> {
     if (classroomId !== CLASSROOM_A_ID || assignmentId !== ASSIGNMENT_A_ID) {
       throw new Error('Assignment results not found');
     }

@@ -15,7 +15,6 @@ import { assignmentsRouter } from '../modules/assignments/assignments.routes.js'
 import { submissionsRouter } from '../modules/submissions/submissions.routes.js';
 import { resultsRouter } from '../modules/results/results.routes.js';
 import { documentsRouter } from '../modules/documents/documents.routes.js';
-import { agentRouter } from '../modules/agent/agent.routes.js';
 import { buildOpenApiDocument } from '../openapi/document.js';
 
 export function createApp() {
@@ -51,7 +50,6 @@ export function createApp() {
   app.use('/api/v1/assignments', assignmentsRouter);
   app.use('/api/v1/assignments', resultsRouter);
   app.use('/api/v1/submissions', submissionsRouter);
-  app.use('/api/v1/agent', agentRouter);
 
   app.use(notFoundHandler);
   app.use(errorHandler);

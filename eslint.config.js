@@ -23,14 +23,4 @@ export default tseslint.config(
       ],
     },
   },
-  {
-    // Tools gọi dịch vụ nghiệp vụ, không gọi Prisma trực tiếp (docs/dac-ta-agent.md mục 1).
-    files: ['apps/api/src/ai-agent/tools/**/*.ts'],
-    rules: {
-      'no-restricted-imports': [
-        'error',
-        { paths: [{ name: '@prisma/client', message: 'Tools must call domain services, not Prisma directly.' }], patterns: [{ group: ['**/lib/prisma.js', '**/lib/prisma'], message: 'Tools must call domain services, not Prisma directly.' }] },
-      ],
-    },
-  },
 );

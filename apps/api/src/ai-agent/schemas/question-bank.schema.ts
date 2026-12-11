@@ -18,7 +18,7 @@ export const QuestionSchema = z.object({
   content: z.string(),
   type: QuestionTypeSchema,
   difficulty: DifficultySchema,
-  chapter: z.object({ id: z.string().uuid(), name: z.string() }).nullable(),
+  chapter: z.object({ id: z.string().uuid(), name: z.string() }),
 });
 
 export const SearchQuestionBankOutputSchema = z.array(QuestionSchema);

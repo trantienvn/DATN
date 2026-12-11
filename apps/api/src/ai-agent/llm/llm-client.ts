@@ -21,5 +21,5 @@ export interface LlmChatResult {
 }
 
 export interface LlmClient {
-  chat(messages: ChatMessage[], tools: Record<string, LlmToolDefinition>, signal?: AbortSignal): Promise<LlmChatResult>;
+  chat(messages: ChatMessage[], tools: Record<string, LlmToolDefinition>): Promise<LlmChatResult>;
 }

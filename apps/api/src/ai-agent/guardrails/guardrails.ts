@@ -1,13 +1,7 @@
 import { ZodError, type ZodTypeAny } from 'zod';
 import type { ClassroomAccessService } from '../services.js';
 
-export const ALLOWED_TOOL_NAMES = [
-  'search_question_bank',
-  'generate_questions',
-  'create_exam',
-  'assign_exam',
-  'get_class_results',
-] as const;
+export const ALLOWED_TOOL_NAMES = ['search_question_bank', 'get_class_results'] as const;
 export const MAX_TOOL_ROUNDS = 6;
 export const MAX_VALIDATION_RETRIES = 2;
 

@@ -1,8 +1,0 @@
-<div class="step-container">
-  <div class="step-badge">{{ step.tool | stepName }}</div>
-  <div class="step-circle {{ step.status }}">{{ step.status }}</div>
-  <div class="step-details">
-    <small>Began: {{ step.startedAt | date:'HH:mm:ss' }}</small>
-    <span *ngIf="step.finishedAt">Finished: {{ step.finishedAt | date:'HH:mm:ss' }}</span>
-  </div>
-</div>

@@ -8,10 +8,6 @@ export class DocumentsRepository {
   list(classroomId: string) {
     return prisma.document.findMany({ where: { classroomId }, orderBy: { createdAt: 'desc' } });
   }
-
-  findById(id: string) {
-    return prisma.document.findUnique({ where: { id } });
-  }
 }
 
 export const documentsRepository = new DocumentsRepository();

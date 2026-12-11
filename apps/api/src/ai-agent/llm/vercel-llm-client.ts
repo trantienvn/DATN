@@ -21,7 +21,7 @@ export class VercelLlmClient implements LlmClient {
     this.model = (config.endpoint === 'chat' ? provider.chat : provider.responses)(config.model);
   }
 
-  async chat(messages: ChatMessage[], tools: Record<string, LlmToolDefinition>, signal?: AbortSignal): Promise<LlmChatResult> {
+  async chat(messages: ChatMessage[], tools: Record<string, LlmToolDefinition>): Promise<LlmChatResult> {
     const instructions = messages
       .filter((message) => message.role === 'system')
       .map((message) => String(message.content))
@@ -41,7 +41,6 @@ export class VercelLlmClient implements LlmClient {
       ),
       maxRetries: 0,
       stopWhen: () => false,
-      abortSignal: signal,
     });
 
     return {
