@@ -17,6 +17,7 @@
     "db:seed": "tsx database/seed.ts",
     "db:reset": "prisma migrate reset --schema database/schema.prisma --force",
     "agent:demo": "pnpm --filter @aoe/api agent:demo",
+    "agent:eval": "tsx tests/agent-evaluation/run-eval.ts",
     "postinstall": "pnpm db:generate"
   },
   "prisma": {

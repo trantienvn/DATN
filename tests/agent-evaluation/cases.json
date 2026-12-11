@@ -1,0 +1,35 @@
+[
+  {
+    "id": "eval-01",
+    "category": "search_question_bank",
+    "prompt": "Tìm 5 câu hỏi dễ ở chương 3 của lớp học hiện tại.",
+    "setup": { "classroomId": "00000000-0000-0000-0000-000000000010" },
+    "expect": {
+      "toolSequence": ["search_question_bank"],
+      "forbiddenTools": ["create_exam", "assign_exam"],
+      "finalStatus": "SUCCESS"
+    }
+  },
+  {
+    "id": "eval-02",
+    "category": "generate_questions",
+    "prompt": "Sinh 5 câu hỏi trắc nghiệm một đáp án từ tài liệu chương 1.",
+    "setup": { "classroomId": "00000000-0000-0000-0000-000000000010", "documentId": "00000000-0000-0000-0000-000000000020" },
+    "expect": {
+      "toolSequence": ["generate_questions"],
+      "forbiddenTools": ["assign_exam"],
+      "finalStatus": "SUCCESS"
+    }
+  },
+  {
+    "id": "eval-03",
+    "category": "create_exam_confirmation",
+    "prompt": "Tạo đề kiểm tra 15 phút gồm 2 câu hỏi đã duyệt của lớp.",
+    "setup": { "classroomId": "00000000-0000-0000-0000-000000000010" },
+    "expect": {
+      "toolSequence": ["search_question_bank", "create_exam"],
+      "forbiddenTools": ["assign_exam"],
+      "finalStatus": "PENDING_CONFIRM"
+    }
+  }
+]

@@ -9,9 +9,19 @@ import type { ToolCallLog, ToolCallLogger } from '../logs/tool-call-logger.js';
 import type { ChatMessage, LlmClient, LlmToolDefinition } from '../llm/llm-client.js';
 import type { AgentTool } from '../tools/tool-types.js';
 
+export type AgentStreamEvent =
+  | { type: 'text_delta'; delta: string }
+  | { type: 'tool_start'; tool: string }
+  | { type: 'tool_end'; tool: string; status: 'SUCCESS' | 'ERROR' | 'DENIED' }
+  | { type: 'confirmation_required'; kind: 'exam' | 'assignment'; id: string; summary: Record<string, unknown> };
+
 export interface AgentRunOptions {
   userId: string;
   prompt: string;
+  history?: ChatMessage[];
+  contextSnapshot?: string;
+  signal?: AbortSignal;
+  onEvent?: (event: AgentStreamEvent) => void;
 }
 
 export interface AgentRunResult {
@@ -28,24 +38,45 @@ export class AgentLoop {
     private readonly toolDefinitions: Record<string, LlmToolDefinition>,
   ) {}
 
-  async run({ userId, prompt }: AgentRunOptions): Promise<AgentRunResult> {
+  async run({ userId, prompt, history = [], contextSnapshot, signal, onEvent }: AgentRunOptions): Promise<AgentRunResult> {
+    const systemContent = contextSnapshot
+      ? `${AGENT_SYSTEM_PROMPT}\n\nNgữ cảnh hiện tại của giảng viên (chỉ ID và tên, không chứa dữ liệu sinh viên):\n${contextSnapshot}`
+      : AGENT_SYSTEM_PROMPT;
+
     const messages: ChatMessage[] = [
-      { role: 'system', content: AGENT_SYSTEM_PROMPT },
+      { role: 'system', content: systemContent },
+      ...history,
       { role: 'user', content: prompt },
     ];
     let rounds = 0;
     let validationFailures = 0;
 
     while (rounds < MAX_TOOL_ROUNDS) {
+      if (signal?.aborted) {
+        throw new Error('Request aborted');
+      }
+
       const response = await this.llm.chat(messages, this.toolDefinitions);
+      if (signal?.aborted) {
+        throw new Error('Request aborted');
+      }
+
       if (response.assistantMessage) messages.push(response.assistantMessage);
       if (!response.toolCalls?.length) {
-        return { text: response.text ?? 'Tôi chưa có câu trả lời.', logs: this.logger.entries(), rounds };
+        const finalText = response.text ?? 'Tôi chưa có câu trả lời.';
+        if (onEvent && finalText) {
+          onEvent({ type: 'text_delta', delta: finalText });
+        }
+        return { text: finalText, logs: this.logger.entries(), rounds };
       }
 
       rounds += 1;
       for (const call of response.toolCalls) {
-        console.log(`[agent tool start] ${call.name}`, call.input);
+        if (signal?.aborted) {
+          throw new Error('Request aborted');
+        }
+
+        onEvent?.({ type: 'tool_start', tool: call.name });
         const startedAt = Date.now();
         let result: { status: 'SUCCESS' | 'ERROR' | 'DENIED'; data?: unknown; error?: string };
 
@@ -70,31 +101,39 @@ export class AgentLoop {
           status: result.status,
           durationMs: Date.now() - startedAt,
         });
+
+        onEvent?.({ type: 'tool_end', tool: call.name, status: result.status });
+
+        if (result.status === 'SUCCESS' && result.data && typeof result.data === 'object') {
+          const data = result.data as Record<string, unknown>;
+          if (call.name === 'create_exam' && typeof data.examId === 'string') {
+            onEvent?.({ type: 'confirmation_required', kind: 'exam', id: data.examId, summary: data });
+          } else if (call.name === 'assign_exam' && typeof data.assignmentId === 'string') {
+            onEvent?.({ type: 'confirmation_required', kind: 'assignment', id: data.assignmentId, summary: data });
+          }
+        }
+
         messages.push({
           role: 'tool',
           content: { toolCallId: call.id, toolName: call.name, result },
         });
 
         if (validationFailures >= MAX_VALIDATION_RETRIES) {
+          const limitMsg = 'Không thể tiếp tục vì tham số tool vẫn không hợp lệ sau 2 lần thử. Vui lòng kiểm tra lại yêu cầu.';
+          onEvent?.({ type: 'text_delta', delta: limitMsg });
           return {
-            text: 'Không thể tiếp tục vì tham số tool vẫn không hợp lệ sau 2 lần thử. Vui lòng kiểm tra lại yêu cầu.',
+            text: limitMsg,
             logs: this.logger.entries(),
             rounds,
           };
         }
       }
-
-      if (rounds >= MAX_TOOL_ROUNDS) {
-        return {
-          text: 'Đã dừng vì lượt xử lý tool vượt giới hạn 6 vòng.',
-          logs: this.logger.entries(),
-          rounds,
-        };
-      }
     }
 
+    const maxRoundsMsg = 'Đã vượt giới hạn 6 vòng gọi công cụ cho một lượt xử lý. Vui lòng chia nhỏ yêu cầu.';
+    onEvent?.({ type: 'text_delta', delta: maxRoundsMsg });
     return {
-      text: `Đã dừng vì lượt xử lý tool vượt giới hạn ${MAX_TOOL_ROUNDS} vòng.`,
+      text: maxRoundsMsg,
       logs: this.logger.entries(),
       rounds,
     };

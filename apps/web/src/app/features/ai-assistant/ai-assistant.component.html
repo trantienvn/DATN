@@ -1,0 +1,130 @@
+<div class="ai-page">
+  <aside class="card sessions-panel">
+    <div class="sessions-head">
+      <h2>Phiên trò chuyện</h2>
+      <button class="btn-primary small" type="button" (click)="createNewSession()">+ Mới</button>
+    </div>
+    <div class="sessions-list">
+      @for (s of sessions(); track s.id) {
+        <button
+          type="button"
+          class="session-item focus-ring"
+          [class.active]="selectedSessionId() === s.id"
+          (click)="selectSession(s.id)"
+        >
+          <strong>{{ s.title || 'Phiên trò chuyện' }}</strong>
+          <small>{{ s.createdAt | date:'dd/MM HH:mm' }}</small>
+        </button>
+      } @empty {
+        <p class="empty-hint">Chưa có phiên nào. Nhấn "+ Mới" để bắt đầu.</p>
+      }
+    </div>
+    <button class="btn-quiet logs-toggle" type="button" (click)="toggleLogs()">
+      {{ showLogs() ? 'Ẩn nhật ký tool' : 'Xem nhật ký tool' }}
+    </button>
+  </aside>
+
+  <section class="card chat-panel">
+    <div class="ai-notice">
+      <span>ⓘ</span>
+      <span>Nội dung AI sinh ra cần được giảng viên kiểm tra trước khi sử dụng.</span>
+    </div>
+
+    @if (showLogs()) {
+      <div class="logs-box">
+        <h3>Nhật ký tool</h3>
+        @for (log of toolLogs(); track log.id) {
+          <div class="log-row">
+            <span class="log-name">{{ log.toolName }}</span>
+            <span class="log-status" [class.ok]="log.status === 'SUCCESS'" [class.err]="log.status !== 'SUCCESS'">
+              {{ log.status }}
+            </span>
+            <span class="log-time">{{ log.durationMs ?? 0 }}ms · {{ log.createdAt | date:'HH:mm:ss' }}</span>
+          </div>
+        } @empty {
+          <p class="empty-hint">Chưa có nhật ký tool.</p>
+        }
+      </div>
+    }
+
+    <div class="messages-area">
+      @for (msg of messages(); track msg.id) {
+        @if (msg.role !== 'TOOL') {
+          <div class="msg" [class.user]="msg.role === 'USER'" [class.assistant]="msg.role === 'ASSISTANT'">
+            <div class="msg-role">{{ msg.role === 'USER' ? 'Bạn' : 'Trợ lý AI' }}</div>
+            <div class="msg-body">{{ msg.content }}</div>
+          </div>
+        }
+      }
+
+      @if (toolSteps().length > 0) {
+        <div class="timeline">
+          @for (step of toolSteps(); track $index) {
+            <div class="step">
+              <span class="step-icon">
+                {{ step.status === 'RUNNING' ? '⏳' : step.status === 'SUCCESS' ? '✓' : '✕' }}
+              </span>
+              <span>{{ step.label }}</span>
+            </div>
+          }
+        </div>
+      }
+
+      @if (streamingText()) {
+        <div class="msg assistant">
+          <div class="msg-role">Trợ lý AI</div>
+          <div class="msg-body">{{ streamingText() }}</div>
+        </div>
+      }
+
+      @if (pendingConfirmation(); as conf) {
+        <div class="card confirm-card">
+          <h4>{{ conf.kind === 'exam' ? 'Xác nhận đề thi' : 'Xác nhận giao đề' }}</h4>
+          @if (conf.kind === 'exam') {
+            <p>Mã đề: <strong>{{ conf.id }}</strong> · Số câu: {{ conf.summary['questionCount'] ?? '-' }}</p>
+            <button
+              class="btn-primary small"
+              type="button"
+              [disabled]="conf.pending || conf.done"
+              (click)="confirmPending()"
+            >
+              {{ conf.done ? 'Đã xác nhận đề' : conf.pending ? 'Đang xác nhận...' : 'Xác nhận đề' }}
+            </button>
+          } @else {
+            <p>Mã giao đề: <strong>{{ conf.id }}</strong></p>
+            <button
+              class="btn-primary small"
+              type="button"
+              [disabled]="conf.pending || conf.done"
+              (click)="confirmPending()"
+            >
+              {{ conf.done ? 'Đã xác nhận giao đề' : conf.pending ? 'Đang xác nhận...' : 'Xác nhận giao đề' }}
+            </button>
+          }
+        </div>
+      }
+
+      @if (errorMessage()) {
+        <p class="error-message" role="alert">{{ errorMessage() }}</p>
+      }
+    </div>
+
+    <form class="chat-input-row" (submit)="send($event)">
+      <input
+        type="text"
+        class="chat-input"
+        placeholder="Nhập yêu cầu cho Trợ lý AI..."
+        [value]="promptInput()"
+        [disabled]="streaming() || !selectedSessionId()"
+        (input)="promptInput.set(readInput($event))"
+      />
+      @if (streaming()) {
+        <button class="btn-quiet stop-btn" type="button" (click)="abortStream()">Dừng</button>
+      } @else {
+        <button class="btn-primary small" type="submit" [disabled]="!promptInput().trim() || !selectedSessionId()">
+          Gửi
+        </button>
+      }
+    </form>
+  </section>
+</div>
