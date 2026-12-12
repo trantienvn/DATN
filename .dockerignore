@@ -1,0 +1,17 @@
+**/.env*
+**/node_modules
+**/dist
+**/.angular
+**/coverage
+**/*.log
+**/*.pem
+**/*.key
+.git
+.claude
+storage
+backups
+graphify-out
+DA
+Task
+docs
+tests

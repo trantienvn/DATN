@@ -55,7 +55,7 @@ export class DocumentsService {
   }
 
   private validateFile(file: UploadedDocument): void {
-    if (file.size > MAX_DOCUMENT_SIZE_BYTES) throw new AppError('UNPROCESSABLE_ENTITY', 'Document exceeds the 10 MB limit');
+    if (file.size > MAX_DOCUMENT_SIZE_BYTES) throw new AppError('UNPROCESSABLE_ENTITY', 'Document exceeds the configured upload limit');
     const extension = extname(file.originalname).toLowerCase();
     const mimes = ALLOWED.get(extension);
     if (!mimes || !mimes.includes(file.mimetype)) throw new AppError('UNPROCESSABLE_ENTITY', 'Only PDF, DOCX, and TXT documents are allowed');

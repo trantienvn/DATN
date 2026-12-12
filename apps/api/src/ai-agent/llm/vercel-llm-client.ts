@@ -1,6 +1,6 @@
 import { createOpenAI } from '@ai-sdk/openai';
-import { generateText, jsonSchema, type JSONValue, type ModelMessage, type Tool } from 'ai';
-import type { ChatMessage, LlmChatResult, LlmClient, LlmToolDefinition } from './llm-client.js';
+import { streamText, jsonSchema, type JSONValue, type ModelMessage, type Tool } from 'ai';
+import type { ChatMessage, ChatOptions, LlmChatResult, LlmClient, LlmToolDefinition } from './llm-client.js';
 
 export interface VercelLlmConfig {
   provider: string;
@@ -21,13 +21,15 @@ export class VercelLlmClient implements LlmClient {
     this.model = (config.endpoint === 'chat' ? provider.chat : provider.responses)(config.model);
   }
 
-  async chat(messages: ChatMessage[], tools: Record<string, LlmToolDefinition>): Promise<LlmChatResult> {
+  async chat(messages: ChatMessage[], tools: Record<string, LlmToolDefinition>, options: ChatOptions = {}): Promise<LlmChatResult> {
     const instructions = messages
       .filter((message) => message.role === 'system')
       .map((message) => String(message.content))
       .join('\n');
-    const result = await generateText({
+    const result = streamText({
       model: this.model,
+      abortSignal: options.signal,
+      onError: () => {},
       ...(instructions ? { instructions } : {}),
       messages: messages.filter((message) => message.role !== 'system').map(toModelMessage) as ModelMessage[],
       tools: Object.fromEntries(
@@ -35,6 +37,7 @@ export class VercelLlmClient implements LlmClient {
           name,
           {
             description: definition.description,
+            strict: false,
             inputSchema: jsonSchema(definition.parameters),
           } satisfies Tool,
         ]),
@@ -43,16 +46,21 @@ export class VercelLlmClient implements LlmClient {
       stopWhen: () => false,
     });
 
+    for await (const part of result.fullStream) {
+      if (part.type === 'error') throw part.error;
+      if (part.type === 'text-delta') options.onDelta?.(part.text);
+    }
+    options.signal?.throwIfAborted();
     return {
-      text: result.text || undefined,
-      toolCalls: result.toolCalls.map((call) => ({
+      text: (await result.text) || undefined,
+      toolCalls: (await result.toolCalls).map((call) => ({
         id: call.toolCallId,
         name: call.toolName,
         input: call.input,
       })),
       assistantMessage: {
         role: 'assistant',
-        content: result.content,
+        content: await result.content,
       },
     };
   }

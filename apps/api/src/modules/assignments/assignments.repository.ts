@@ -8,7 +8,19 @@ export class AssignmentsRepository {
   findById(id: string) { return prisma.assignment.findUnique({ where: { id }, include }); }
   list(where: Prisma.AssignmentWhereInput) { return prisma.assignment.findMany({ where, include, orderBy: { openAt: 'asc' } }); }
   setActive(id: string) { return prisma.assignment.update({ where: { id }, data: { status: 'ACTIVE' }, include }); }
-  listStudent(studentId: string) { return prisma.assignment.findMany({ where: { status: 'ACTIVE', classroom: { enrollments: { some: { studentId } } } }, include, orderBy: { openAt: 'asc' } }); }
+  listStudent(studentId: string) {
+    return prisma.assignment.findMany({
+      where: {
+        classroom: { enrollments: { some: { studentId } } },
+        OR: [
+          { status: 'ACTIVE' },
+          { status: 'CLOSED', submissions: { some: { studentId, status: 'GRADED' } } },
+        ],
+      },
+      include,
+      orderBy: { openAt: 'asc' },
+    });
+  }
 }
 
 export const assignmentsRepository = new AssignmentsRepository();

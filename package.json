@@ -15,6 +15,7 @@
     "db:migrate": "prisma migrate deploy --schema database/schema.prisma",
     "db:migrate:dev": "prisma migrate dev --schema database/schema.prisma",
     "db:seed": "tsx database/seed.ts",
+    "db:seed:demo": "node --env-file-if-exists=.env database/seed-demo.mjs",
     "db:reset": "prisma migrate reset --schema database/schema.prisma --force",
     "agent:demo": "pnpm --filter @aoe/api agent:demo",
     "agent:eval": "tsx tests/agent-evaluation/run-eval.ts",
@@ -29,12 +30,12 @@
     "@types/node": "^22.10.2",
     "eslint": "^10.16.0",
     "prettier": "^3.4.2",
-    "prisma": "^6.19.0",
     "tsx": "^4.19.2",
     "typescript": "~5.7.2",
     "typescript-eslint": "^8.74.0"
   },
   "dependencies": {
+    "prisma": "^6.19.0",
     "@prisma/client": "^6.19.0",
     "argon2": "^0.41.1"
   }

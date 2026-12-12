@@ -46,6 +46,9 @@ export class DashboardLayoutComponent {
     if (this.role() === 'TEACHER') {
       items.push({ label: 'Trợ lý AI', icon: '✳', link: ['/', prefix, 'ai-assistant'], exact: false });
     }
+    if (this.role() === 'STUDENT') {
+      items.push({ label: 'Bài thi', icon: '✓', link: ['/', prefix, 'assignments'], exact: false });
+    }
     return items;
   });
 

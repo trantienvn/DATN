@@ -1,66 +1,43 @@
 # AI Online Examination System
 
-Foundation workspace for the online multiple-choice examination system. Current scope is PostgreSQL, authentication, user administration, and role-based dashboards; classroom/exam business modules and the AI agent are intentionally not implemented.
+Teachers manage classrooms, documents and question banks. The AI assistant proposes questions, assembles exams and prepares assignments. Teachers confirm exams and publication separately. Students join by code, take timed exams with autosave and review graded work. The API enforces ownership, roles, deadlines and grading.
 
-## Requirements
+```mermaid
+flowchart LR
+    Browser -->|HTTPS| Proxy[Nginx proxy]
+    Proxy -->|SPA| Web[Nginx + Angular 20]
+    Proxy -->|REST and SSE| API[Node 22 + Express]
+    API -->|Prisma| DB[(PostgreSQL 16)]
+    API --> Files[(Document volume)]
+    API --> Agent[Teacher agent]
+    Agent -->|stream| Model[OpenAI-compatible API]
+    Agent -->|validated tools| API
+```
 
-- Node.js 22 LTS
-- pnpm 9.15.0 (Corepack supported)
-- Docker Desktop / Docker Engine with Compose
+## Local quick start
 
-## Local setup
+Install Git, recent Node 22 LTS (22.13+), pnpm 9.15.0 (`npm install -g pnpm@9.15.0`) and Docker with Compose v2.24 or newer. From a fresh checkout:
 
-```powershell
-Copy-Item .env.example .env
-pnpm install
-docker compose up -d
+```sh
+cp .env.example .env
+docker compose up -d --wait
+pnpm install --frozen-lockfile
+pnpm --filter @aoe/validation build
 pnpm db:migrate
 pnpm db:seed
 pnpm dev
 ```
 
-The API listens on `http://localhost:3000`; Swagger UI is at `http://localhost:3000/api/docs`. The Angular app is at `http://localhost:4200`.
+Open [Angular](http://localhost:4200), [API health](http://localhost:3000/health) or [Swagger UI](http://localhost:3000/api/docs). Development Compose runs only PostgreSQL on loopback. Installation generates Prisma Client. Rebuild the shared validation package after editing it. For AI chat set `LLM_API_KEY` and the model and endpoint in `.env`, then restart the API. No key is needed for other local features or tests.
 
-Configure `DATABASE_URL`, `JWT_SECRET` (at least 16 characters), `JWT_EXPIRES_IN`, `PORT`, and `CORS_ORIGIN` in `.env`. `docker-compose.yml` runs PostgreSQL 16 only and is intended for development.
+Development only: `admin@aoe.local` / `Admin123!`, `teacher@aoe.local` / `Teacher123!`, `student1@aoe.local` through `student3@aoe.local` / `Student123!`. Class code: `DEMK2ABC`. Never run this seed on production: it resets passwords.
 
-## Development accounts
+- `pnpm db:seed:demo --confirm-demo` adds a separate [defense dataset and accounts](docs/operations/deploy.md#demo). Omit this on real systems.
+- `pnpm test` runs API tests against a migrated **development** database with the development seed. Tests write data. `pnpm lint` type-checks the workspace and lints the API. `pnpm build` produces production builds; Angular then expects same-origin `/api/v1`.
+- `pnpm db:generate` regenerates Prisma Client. `pnpm db:migrate:dev` creates development migrations. `pnpm db:reset` is destructive.
 
-All accounts are created by the idempotent development seed. Use these credentials only in local development:
+## Documentation
 
-| Role | Email | Password |
-| --- | --- | --- |
-| Admin | `admin@aoe.local` | `Admin123!` |
-| Teacher | `teacher@aoe.local` | `Teacher123!` |
-| Student | `student1@aoe.local` | `Student123!` |
-| Student | `student2@aoe.local` | `Student123!` |
-| Student | `student3@aoe.local` | `Student123!` |
-
-The seeded classroom join code is `DEMK2ABC` (eight characters, excluding look-alike letters and digits).
-
-## Commands
-
-- `pnpm dev` — start API and Angular dev servers
-- `pnpm build` — build validation, API, and web projects
-- `pnpm test` — run API integration tests (requires a migrated PostgreSQL database)
-- `pnpm lint` — lint/type-check all workspace projects
-- `pnpm db:migrate` — apply committed Prisma migrations
-- `pnpm db:migrate:dev` — create/apply migrations during development
-- `pnpm db:seed` — seed the development accounts, classroom, enrollments, and chapters
-- `pnpm db:reset` — reset the development database and reapply migrations
-
-## API routes
-
-All API responses use `{ "data": ... }` for successful results and `{ "error": { "code", "message", "details?" } }` for errors. API authorization is enforced server-side. `POST /auth/logout` is stateless: clients discard the token; see [architecture decisions](docs/decisions.md).
-
-- `GET /health`
-- `POST /api/v1/auth/login`
-- `POST /api/v1/auth/logout` (authenticated)
-- `GET /api/v1/auth/me` (authenticated)
-- `PATCH /api/v1/auth/password` (authenticated)
-- `GET /api/v1/users` (ADMIN)
-- `POST /api/v1/users` (ADMIN)
-- `PATCH /api/v1/users/:id` (ADMIN)
-
-## Web token storage
-
-The SPA stores the JWT in `sessionStorage` (one browser tab session) and keeps user/session state in Angular signals in memory. See [architecture decisions](docs/decisions.md).
+- [Single VPS deployment, HTTPS, backups, recovery and smoke tests](docs/operations/deploy.md) — use `.env.prod` and `docker-compose.prod.yml`, not the development commands above.
+- [Hướng dẫn giảng viên](docs/guides/teacher.md) · [Hướng dẫn sinh viên](docs/guides/student.md)
+- [Architecture decisions](docs/decisions.md) · [Agent specification](docs/dac-ta-agent.md) · [Project structure](docs/project-structure.md)

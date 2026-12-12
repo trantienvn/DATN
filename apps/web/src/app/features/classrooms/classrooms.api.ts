@@ -5,6 +5,14 @@ import type { Chapter, Classroom, EnrolledStudent } from './classroom.models';
 import type { DocumentItem, Question } from './question.models';
 
 interface ApiData<T> { data: T; }
+export interface Statistics {
+  submitted: number;
+  enrolled: number;
+  average: number | null;
+  min: number | null;
+  max: number | null;
+  topWrongQuestions: { content: string; wrongRate: number }[];
+}
 interface ClassroomListResponse {
   data: Classroom[];
   pagination: { page: number; limit: number; total: number; totalPages: number };
@@ -55,6 +63,13 @@ export class ClassroomsApi {
   }
 
   createQuestion(input: unknown) { return this.http.post<ApiData<Question>>(`${environment.apiBaseUrl}/questions`, input); }
+  question(id: string) { return this.http.get<ApiData<Question>>(`${environment.apiBaseUrl}/questions/${id}`); }
+  assignments(classroomId: string) {
+    return this.http.get<ApiData<{ id: string; title: string }[]>>(`${environment.apiBaseUrl}/assignments`, { params: { classroomId } });
+  }
+  statistics(id: string) {
+    return this.http.get<ApiData<Statistics>>(`${environment.apiBaseUrl}/assignments/${id}/statistics`);
+  }
   updateQuestion(id: string, input: unknown) { return this.http.patch<ApiData<Question>>(`${environment.apiBaseUrl}/questions/${id}`, input); }
   deleteQuestion(id: string) { return this.http.delete<ApiData<{ ok: true }>>(`${environment.apiBaseUrl}/questions/${id}`); }
   approveQuestion(id: string) { return this.http.post<ApiData<Question>>(`${environment.apiBaseUrl}/questions/${id}/approve`, {}); }

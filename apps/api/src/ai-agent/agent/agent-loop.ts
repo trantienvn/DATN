@@ -50,24 +50,27 @@ export class AgentLoop {
     ];
     let rounds = 0;
     let validationFailures = 0;
+    let text = '';
+    const emitText = (delta: string) => {
+      text += delta;
+      onEvent?.({ type: 'text_delta', delta });
+    };
 
     while (rounds < MAX_TOOL_ROUNDS) {
       if (signal?.aborted) {
         throw new Error('Request aborted');
       }
 
-      const response = await this.llm.chat(messages, this.toolDefinitions);
+      const previousLength = text.length;
+      const response = await this.llm.chat(messages, this.toolDefinitions, { signal, onDelta: emitText });
       if (signal?.aborted) {
         throw new Error('Request aborted');
       }
 
       if (response.assistantMessage) messages.push(response.assistantMessage);
       if (!response.toolCalls?.length) {
-        const finalText = response.text ?? 'Tôi chưa có câu trả lời.';
-        if (onEvent && finalText) {
-          onEvent({ type: 'text_delta', delta: finalText });
-        }
-        return { text: finalText, logs: this.logger.entries(), rounds };
+        if (text.length === previousLength) emitText(response.text ?? 'Tôi chưa có câu trả lời.');
+        return { text, logs: this.logger.entries(), rounds };
       }
 
       rounds += 1;
@@ -120,9 +123,9 @@ export class AgentLoop {
 
         if (validationFailures >= MAX_VALIDATION_RETRIES) {
           const limitMsg = 'Không thể tiếp tục vì tham số tool vẫn không hợp lệ sau 2 lần thử. Vui lòng kiểm tra lại yêu cầu.';
-          onEvent?.({ type: 'text_delta', delta: limitMsg });
+          emitText(limitMsg);
           return {
-            text: limitMsg,
+            text,
             logs: this.logger.entries(),
             rounds,
           };
@@ -131,9 +134,9 @@ export class AgentLoop {
     }
 
     const maxRoundsMsg = 'Đã vượt giới hạn 6 vòng gọi công cụ cho một lượt xử lý. Vui lòng chia nhỏ yêu cầu.';
-    onEvent?.({ type: 'text_delta', delta: maxRoundsMsg });
+    emitText(maxRoundsMsg);
     return {
-      text: maxRoundsMsg,
+      text,
       logs: this.logger.entries(),
       rounds,
     };

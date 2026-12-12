@@ -6,6 +6,9 @@ coverage/
 storage/
 .env
 .env.local
+.env.*
+!.env.example
+/backups/
 *.log
 .DS_Store
 .idea/

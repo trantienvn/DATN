@@ -1,17 +1,17 @@
 import { Component, computed, inject, signal } from '@angular/core';
-import { DatePipe } from '@angular/common';
-import { Router } from '@angular/router';
+import { DatePipe, PercentPipe } from '@angular/common';
+import { ActivatedRoute, Router } from '@angular/router';
 import { finalize } from 'rxjs';
 import { SessionService } from '../../core/auth/session.service';
 import type { UserRole } from '../../core/auth/auth.models';
-import { ClassroomsApi } from './classrooms.api';
+import { ClassroomsApi, type Statistics } from './classrooms.api';
 import type { ApiErrorResponse, Classroom } from './classroom.models';
 import type { DocumentItem, Question } from './question.models';
 
 @Component({
   selector: 'app-classrooms',
   standalone: true,
-  imports: [DatePipe],
+  imports: [DatePipe, PercentPipe],
   templateUrl: './classrooms.component.html',
   styleUrl: './classrooms.component.css',
 })
@@ -26,7 +26,10 @@ export class ClassroomsComponent {
   readonly classroom = signal<Classroom | null>(null);
   readonly students = signal<{ id: string; fullName: string; email: string; joinedAt: string }[]>([]);
   readonly chapters = signal<{ id: string; classroomId: string; name: string; orderIndex: number }[]>([]);
-  readonly activeTab = signal<'students' | 'chapters' | 'questions' | 'documents'>('chapters');
+  readonly activeTab = signal<'students' | 'chapters' | 'questions' | 'documents' | 'statistics'>('chapters');
+  readonly assignments = signal<{ id: string; title: string }[]>([]);
+  readonly stats = signal<Statistics | null>(null);
+  readonly selectedAssignment = signal('');
   readonly questions = signal<Question[]>([]);
   readonly documents = signal<DocumentItem[]>([]);
   readonly questionStatus = signal('');
@@ -50,9 +53,9 @@ export class ClassroomsComponent {
   private classroomId = '';
 
   constructor() {
-    const match = this.router.url.match(/^\/(?:teacher|student)\/classrooms\/([^/?#]+)$/);
-    if (match) {
-      this.classroomId = match[1];
+    const id = inject(ActivatedRoute).snapshot.paramMap.get('id');
+    if (id) {
+      this.classroomId = id;
       this.loadDetail();
     } else {
       this.loadClassrooms();
@@ -93,7 +96,35 @@ export class ClassroomsComponent {
   loadQuestions(): void {
     if (!this.classroomId) return;
     const status = this.questionStatus();
-    this.api.questions(this.classroomId, status ? { status } : {}).subscribe({ next: ({ data }) => this.questions.set(data), error: (error: ApiErrorResponse) => this.error.set(this.message(error)) });
+    this.api.questions(this.classroomId, { limit: 100, ...(status ? { status } : {}) }).subscribe({ next: ({ data }) => this.questions.set(data), error: (error: ApiErrorResponse) => this.error.set(this.message(error)) });
+  }
+
+  showStatistics() {
+    this.activeTab.set('statistics');
+    this.stats.set(null);
+    this.api.assignments(this.classroomId).subscribe({
+      next: ({ data }) => {
+        this.assignments.set(data);
+        if (data.length) this.loadStatistics(data[0].id);
+      },
+      error: () => this.error.set('Không tải được danh sách bài thi.'),
+    });
+  }
+
+  loadStatistics(id: string) {
+    this.selectedAssignment.set(id);
+    this.stats.set(null);
+    this.api.statistics(id).subscribe({
+      next: ({ data }) => { if (this.selectedAssignment() === id) this.stats.set(data); },
+      error: () => this.error.set('Không tải được thống kê.'),
+    });
+  }
+
+  editQuestion(id: string) {
+    this.api.question(id).subscribe({
+      next: ({ data }) => this.openQuestionDialog(data),
+      error: () => this.error.set('Không tải được câu hỏi.'),
+    });
   }
 
   private loadDocuments(): void {
@@ -114,7 +145,9 @@ export class ClassroomsComponent {
   saveQuestion(): void {
     const input = { classroomId: this.classroomId, content: this.questionContent().trim(), type: this.questionType(), difficulty: this.questionDifficulty(), options: this.questionOptions() };
     this.saving.set(true); this.dialogError.set('');
-    const request = this.editingQuestion() ? this.api.updateQuestion(this.editingQuestion()!.id, input) : this.api.createQuestion(input);
+    const request = this.editingQuestion() ? this.api.updateQuestion(this.editingQuestion()!.id, {
+      content: input.content, options: input.options, difficulty: input.difficulty,
+    }) : this.api.createQuestion(input);
     request.pipe(finalize(() => this.saving.set(false))).subscribe({ next: ({ data }) => { this.questions.update((items) => this.editingQuestion() ? items.map((item) => item.id === data.id ? data : item) : [data, ...items]); this.questionDialog.set(false); }, error: (error: ApiErrorResponse) => this.dialogError.set(this.message(error)) });
   }
   deleteQuestion(question: Question): void { if (!confirm('Bạn có chắc muốn xóa câu hỏi này?')) return; this.api.deleteQuestion(question.id).subscribe({ next: () => this.questions.update((items) => items.filter((item) => item.id !== question.id)), error: (error: ApiErrorResponse) => this.error.set(this.message(error)) }); }

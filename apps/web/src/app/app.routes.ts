@@ -40,7 +40,11 @@ export const appRoutes: Routes = [
       { path: '', component: DashboardHomeComponent, data: { breadcrumb: 'Tổng quan' } },
       { path: 'classrooms', component: ClassroomsComponent, data: { breadcrumb: 'Lớp học' } },
       { path: 'classrooms/:id', component: ClassroomsComponent, data: { breadcrumb: 'Chi tiết lớp học' } },
-      { path: 'ai-assistant', component: AiAssistantComponent, data: { breadcrumb: 'Trợ lý AI' } },
+      {
+        path: 'assignments',
+        loadComponent: () => import('./features/assignments/assignments.component').then(module => module.AssignmentsComponent),
+        data: { breadcrumb: 'Bài thi' },
+      },
     ],
   },
   { path: '', pathMatch: 'full', redirectTo: 'login' },

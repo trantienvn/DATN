@@ -85,7 +85,7 @@
             <button
               class="btn-primary small"
               type="button"
-              [disabled]="conf.pending || conf.done"
+              [disabled]="conf.pending || conf.done || streaming()"
               (click)="confirmPending()"
             >
               {{ conf.done ? 'Đã xác nhận đề' : conf.pending ? 'Đang xác nhận...' : 'Xác nhận đề' }}
@@ -95,7 +95,7 @@
             <button
               class="btn-primary small"
               type="button"
-              [disabled]="conf.pending || conf.done"
+              [disabled]="conf.pending || conf.done || streaming()"
               (click)="confirmPending()"
             >
               {{ conf.done ? 'Đã xác nhận giao đề' : conf.pending ? 'Đang xác nhận...' : 'Xác nhận giao đề' }}

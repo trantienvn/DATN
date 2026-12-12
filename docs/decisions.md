@@ -1,5 +1,14 @@
 # Architecture decisions
 
+## Single VPS, production and demonstration
+
+- The target is one Ubuntu VPS, one API process and one trusted reverse proxy. Process-local login, teacher and autosave limits reset on restart. Nginx overwrites forwarding headers and adds an independent login limit. No public database port. `/health` is the deliberate exception to SPA routing.
+- Use Node 22 for the SDK and Angular. Prisma CLI is a runtime dependency because every API start applies committed migrations. Keep the demo seed plain ESM so it needs no `tsx` in production. A separate development seed is not shipped. Never seed on startup. A fixed classroom ID and one transaction prevent duplicate datasets and avoid resetting rotated passwords. A finished assignment is `CLOSED`; students may list it only with their own graded submission.
+- The existing model adapter buffered entire answers. Stream provider deltas instead of simulating typing, preserve the final message, and require multiple deltas in the smoke test. A valid production provider key is mandatory. A simulated provider tests transport but cannot certify live latency or key validity.
+- Angular uses same-origin API URLs in production. Disable inline critical CSS loaders so CSP needs no inline scripts. Allow Angular component styles and the existing Google Fonts resources. The existing student API and statistics had no browser pages; expose them so both guides can be exercised.
+- Host Certbot with a temporary HTTP-only challenge server solves the missing-certificate bootstrap without a Docker socket in the proxy. DNS ownership, SSH access, firewall configuration and real provider credentials belong to the operator; no VPS or domain was supplied for live verification.
+- Treat 10 MB as 10 MiB of file content, plus 1 MiB proxy headroom. PostgreSQL dumps protect records and extracted text, not original uploads. Preserve the separate storage volume at the same mount point. The seven-file retention policy applies to successful database dumps.
+
 ## Auth token persistence (web)
 
 **Decision:** Store the JWT in `sessionStorage` and keep the decoded session (user id, role, name, email) in an in-memory Angular signal service.

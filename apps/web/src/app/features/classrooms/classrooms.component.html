@@ -25,9 +25,35 @@
         @if (isTeacher()) {
           <button type="button" role="tab" class="focus-ring" [attr.aria-selected]="activeTab() === 'questions'" [class.selected]="activeTab() === 'questions'" (click)="setTab('questions')">Ngân hàng câu hỏi <span>{{ questions().length }}</span></button>
           <button type="button" role="tab" class="focus-ring" [attr.aria-selected]="activeTab() === 'documents'" [class.selected]="activeTab() === 'documents'" (click)="setTab('documents')">Tài liệu <span>{{ documents().length }}</span></button>
+          <button type="button" role="tab" class="focus-ring" [attr.aria-selected]="activeTab() === 'statistics'" [class.selected]="activeTab() === 'statistics'" (click)="showStatistics()">Thống kê</button>
         }
       </div>
 
+      @if (error()) { <p class="error-message" role="alert">{{ error() }}</p> }
+      @if (activeTab() === 'statistics' && isTeacher()) {
+        <section class="panel">
+          <div class="panel-head">
+            <h2>Thống kê bài thi</h2>
+            <select class="toolbar-select" aria-label="Bài thi" (change)="loadStatistics(inputValue($event))">
+              @for (item of assignments(); track item.id) {
+                <option [value]="item.id">{{ item.title }}</option>
+              } @empty { <option>Chưa giao đề</option> }
+            </select>
+          </div>
+          @if (stats(); as summary) {
+            <div class="stats-summary">
+              <strong>Đã nộp: {{ summary.submitted }}/{{ summary.enrolled }}</strong>
+              <span>Trung bình: {{ summary.average ?? '–' }}</span>
+              <span>Thấp nhất: {{ summary.min ?? '–' }}</span>
+              <span>Cao nhất: {{ summary.max ?? '–' }}</span>
+            </div>
+            <h3>Câu hỏi có tỉ lệ sai cao nhất</h3>
+            @for (question of summary.topWrongQuestions; track $index) {
+              <div class="chapter-row"><strong>{{ question.wrongRate | percent }}</strong> {{ question.content }}</div>
+            } @empty { <p>Chưa có bài được chấm.</p> }
+          }
+        </section>
+      }
       @if (activeTab() === 'students' && isTeacher()) {
         <section class="panel">
           <div class="panel-head">
@@ -67,10 +93,10 @@
           @if (questions().length) {
             <div class="chapter-list">
               @for (question of questions(); track question.id) {
-                <div class="chapter-row">
+                <div class="chapter-row question-row">
                   <span class="chapter-index">{{ question.type === 'TRUE_FALSE' ? 'TF' : 'Q' }}</span>
                   <div><strong>{{ question.content }}</strong><small class="question-meta">{{ question.difficulty }} · {{ question.status }}</small></div>
-                  <button class="btn-text-action" type="button" (click)="openQuestionDialog(question)">Sửa</button>
+                  <button class="btn-text-action" type="button" (click)="editQuestion(question.id)">Sửa</button>
                   @if (question.status === 'DRAFT') {
                     <button class="btn-text-action" type="button" (click)="approveQuestion(question)">Duyệt</button>
                   }
@@ -194,7 +220,7 @@
         </div>
         <div class="field"><label for="question-content">Nội dung</label><textarea id="question-content" [value]="questionContent()" (input)="questionContent.set(inputValue($event))" maxlength="2000"></textarea></div>
         <div class="question-settings">
-          <div class="field"><label for="question-type">Loại câu hỏi</label><select id="question-type" [value]="questionType()" (change)="changeQuestionType($event)"><option value="SINGLE_CHOICE">Một đáp án</option><option value="MULTIPLE_CHOICE">Nhiều đáp án</option><option value="TRUE_FALSE">Đúng / Sai</option></select></div>
+          <div class="field"><label for="question-type">Loại câu hỏi</label><select id="question-type" [disabled]="!!editingQuestion()" [value]="questionType()" (change)="changeQuestionType($event)"><option value="SINGLE_CHOICE">Một đáp án</option><option value="MULTIPLE_CHOICE">Nhiều đáp án</option><option value="TRUE_FALSE">Đúng / Sai</option></select></div>
           <div class="field"><label for="question-difficulty">Độ khó</label><select id="question-difficulty" [value]="questionDifficulty()" (change)="changeQuestionDifficulty($event)"><option value="EASY">Dễ</option><option value="MEDIUM">Trung bình</option><option value="HARD">Khó</option></select></div>
         </div>
         <div class="option-editor">

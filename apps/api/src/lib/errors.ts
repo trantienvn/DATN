@@ -4,6 +4,7 @@ export type ErrorCode =
   | 'FORBIDDEN'
   | 'NOT_FOUND'
   | 'CONFLICT'
+  | 'TOO_MANY_REQUESTS'
   | 'UNPROCESSABLE_ENTITY'
   | 'INTERNAL_ERROR';
 
@@ -13,6 +14,7 @@ const statusByCode: Record<ErrorCode, number> = {
   FORBIDDEN: 403,
   NOT_FOUND: 404,
   CONFLICT: 409,
+  TOO_MANY_REQUESTS: 429,
   UNPROCESSABLE_ENTITY: 422,
   INTERNAL_ERROR: 500,
 };

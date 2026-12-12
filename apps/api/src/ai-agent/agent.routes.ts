@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { z } from 'zod';
 import { prisma } from '../lib/prisma.js';
+import { env } from '../config/env.js';
 import { AppError } from '../lib/errors.js';
 import { authenticate, requireRole } from '../middlewares/index.js';
 import { AgentLoop } from './agent/agent-loop.js';
@@ -38,7 +39,7 @@ const SendMessageSchema = z.union([
 const activeSessions = new Set<string>();
 const teacherMessageTimestamps = new Map<string, number[]>();
 const RATE_LIMIT_WINDOW_MS = 60_000;
-const RATE_LIMIT_MAX = 20;
+const RATE_LIMIT_MAX = env.AGENT_RATE_LIMIT_PER_MINUTE;
 
 function checkRateLimit(userId: string): void {
   const now = Date.now();
@@ -46,7 +47,7 @@ function checkRateLimit(userId: string): void {
     (ts) => now - ts < RATE_LIMIT_WINDOW_MS,
   );
   if (recent.length >= RATE_LIMIT_MAX) {
-    throw new AppError('FORBIDDEN', 'Bạn đã gửi quá 20 tin nhắn mỗi phút. Vui lòng thử lại sau.', 429);
+    throw new AppError('TOO_MANY_REQUESTS', `Bạn đã gửi quá ${RATE_LIMIT_MAX} tin nhắn mỗi phút. Vui lòng thử lại sau.`);
   }
   recent.push(now);
   teacherMessageTimestamps.set(userId, recent);
@@ -185,6 +186,11 @@ agentRouter.post('/sessions/:id/messages', requireRole('TEACHER'), async (req, r
     }
 
     activeSessions.add(session.id);
+    const abortController = new AbortController();
+    res.once('close', () => {
+      activeSessions.delete(session.id);
+      abortController.abort();
+    });
 
     await prisma.agentMessage.create({
       data: {
@@ -212,17 +218,13 @@ agentRouter.post('/sessions/:id/messages', requireRole('TEACHER'), async (req, r
     res.setHeader('Connection', 'keep-alive');
     res.flushHeaders?.();
 
-    const abortController = new AbortController();
-    req.on('close', () => {
-      abortController.abort();
-    });
-
     try {
       const llm = new VercelLlmClient({
-        provider: (process.env.LLM_PROVIDER as 'openai') ?? 'openai',
-        model: process.env.LLM_MODEL ?? 'gpt-4o-mini',
-        apiKey: process.env.LLM_API_KEY ?? '',
-        baseUrl: process.env.LLM_BASE_URL,
+        provider: env.LLM_PROVIDER,
+        model: env.LLM_MODEL,
+        apiKey: env.LLM_API_KEY ?? '',
+        baseUrl: env.LLM_BASE_URL,
+        endpoint: env.LLM_ENDPOINT,
       });
       const logger = new InMemoryToolCallLogger();
       const tools = createAgentTools(
@@ -300,11 +302,14 @@ agentRouter.post('/sessions/:id/messages', requireRole('TEACHER'), async (req, r
       }
     } catch (err) {
       if (!abortController.signal.aborted) {
-        const message = err instanceof Error ? err.message : 'Lỗi xử lý AI Agent.';
+        if (env.NODE_ENV === 'production') {
+          const status = err instanceof Error && 'statusCode' in err ? err.statusCode : 'unknown';
+          console.error('Agent failed', { status, type: err instanceof Error ? err.name : 'unknown' });
+        }
+        const message = env.NODE_ENV !== 'production' && err instanceof Error ? err.message : 'Lỗi xử lý AI Agent. Kiểm tra cấu hình LLM.';
         writeSse(res, 'error', { code: 'AGENT_ERROR', message });
       }
     } finally {
-      activeSessions.delete(session.id);
       if (!res.writableEnded) {
         res.end();
       }

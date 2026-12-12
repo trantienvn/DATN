@@ -51,16 +51,6 @@ import { SessionService } from '../../core/auth/session.service';
           </button>
         </form>
 
-        <div class="divider"><span>THÔNG TIN ĐĂNG NHẬP DEMO</span></div>
-        <div class="demo-account">
-          <span>Quản trị viên</span><code>admin&#64;aoe.local / Admin123!</code>
-        </div>
-        <div class="demo-account">
-          <span>Giảng viên</span><code>teacher&#64;aoe.local / Teacher123!</code>
-        </div>
-        <div class="demo-account">
-          <span>Học sinh</span><code>student1&#64;aoe.local / Student123!</code>
-        </div>
       </section>
       <footer>© 2026 Hệ thống thi trực tuyến · Học tập thông minh hơn mỗi ngày</footer>
     </main>
@@ -85,13 +75,8 @@ import { SessionService } from '../../core/auth/session.service';
       button:disabled { cursor: not-allowed; opacity: .6; }
       button span { font-size: 18px; }
       .error { margin: 12px 0 0; color: #c24149; font-size: 12px; }
-      .divider { display: flex; align-items: center; gap: 12px; margin: 26px 0 15px; color: #9aa5b5; font-size: 9px; font-weight: 600; letter-spacing: .1em; white-space: nowrap; }
-      .divider::before, .divider::after { height: 1px; flex: 1; background: #edf0f5; content: ''; }
-      .demo-account { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 0; border-bottom: 1px solid #f0f2f6; color: #65738a; font-size: 10px; }
-      .demo-account:last-child { border: 0; }
-      code { color: #455778; font-family: inherit; font-size: 10px; }
       footer { margin-top: 23px; color: #98a3b5; font-size: 10px; text-align: center; }
-      @media (max-width: 500px) { .card { padding: 32px 24px 25px; } .demo-account { align-items: flex-start; flex-direction: column; } }
+      @media (max-width: 500px) { .card { padding: 32px 24px 25px; } }
     `,
   ],
 })

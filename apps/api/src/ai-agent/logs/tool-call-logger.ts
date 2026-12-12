@@ -18,7 +18,7 @@ export class InMemoryToolCallLogger implements ToolCallLogger {
 
   log(entry: ToolCallLog): void {
     this.logs.push(entry);
-    console.log(`[agent tool ${entry.status}] ${entry.toolName}`, entry.arguments, entry.result ?? '');
+    console.log(`[agent tool ${entry.status}] ${entry.toolName} (${entry.durationMs}ms)`);
   }
 
   entries(): ToolCallLog[] {

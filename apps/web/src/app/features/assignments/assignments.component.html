@@ -1,0 +1,48 @@
+@if (error()) { <p role="alert">{{ error() }}</p> }
+@if (attempt(); as exam) {
+  <header class="card">
+    <strong>Còn {{ remaining() }} giây</strong>
+    <span aria-live="polite">{{ saveStatus() }}</span>
+    <button class="btn-primary" [disabled]="busy()" (click)="submit()">Nộp bài</button>
+  </header>
+  @for (question of exam.questions; track question.id) {
+    <section class="card">
+      <strong>Câu {{ $index + 1 }}. {{ question.content }}</strong>
+      @if (question.type === 'MULTIPLE_CHOICE') { <p>Chọn tất cả đáp án đúng.</p> }
+      @for (option of question.options; track option.id) {
+        <label><input #choice [name]="question.id" [disabled]="busy() || !remaining()"
+          [type]="question.type === 'MULTIPLE_CHOICE' ? 'checkbox' : 'radio'"
+          [checked]="answers[question.id]?.includes(option.id)"
+          (change)="select(question, option.id, choice.checked)"> {{ option.content }}</label>
+      }
+    </section>
+  }
+} @else if (result(); as detail) {
+  <button class="btn-quiet" (click)="list()">← Danh sách bài thi</button>
+  <h1>Kết quả: {{ detail.score ?? 'Đang chấm' }} / 10</h1>
+  @if (!detail.questions) { <p>Đáp án sẽ hiển thị sau khi đóng đề.</p> }
+  @for (question of detail.questions; track question.id) {
+    <section class="card">
+      <strong>Câu {{ $index + 1 }}. {{ question.content }}</strong>
+      @for (option of question.options; track option.id) {
+        <div [class.correct]="option.isCorrect">{{ option.content }}
+          @if (option.isCorrect) { · Đáp án đúng }
+          @if (question.selectedOptionIds.includes(option.id)) { · Bạn đã chọn }
+        </div>
+      }
+    </section>
+  }
+} @else {
+  <h1>Bài thi</h1>
+  @for (item of assignments(); track item.id) {
+    <section class="card">
+      <strong>{{ item.title }} · {{ item.questionCount }} câu · {{ item.durationMinutes }} phút</strong>
+      <p>{{ item.openAt | date:'dd/MM/yyyy HH:mm' }} – {{ item.closeAt | date:'dd/MM/yyyy HH:mm' }}</p>
+      @if (item.canStart) {
+        <button class="btn-primary" [disabled]="busy()" (click)="start(item.id)">{{ item.mySubmissionId ? 'Tiếp tục' : 'Bắt đầu' }}</button>
+      } @else if (item.mySubmissionId) {
+        <button class="btn-primary" (click)="review(item.mySubmissionId)">Xem kết quả</button>
+      } @else { <small>Ngoài thời gian làm bài</small> }
+    </section>
+  } @empty { <p>Chưa có bài thi.</p> }
+}
