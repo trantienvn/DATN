@@ -1,6 +1,6 @@
 import { DatePipe } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
-import { Component, inject, OnDestroy, signal } from '@angular/core';
+import { Component, computed, inject, OnDestroy, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { environment } from '../../../environments/environment';
 
@@ -59,6 +59,12 @@ export class AssignmentsComponent implements OnDestroy {
   readonly busy = signal(false);
   readonly error = signal('');
   readonly remaining = signal(0);
+  readonly remainingLabel = computed(() => {
+    const total = this.remaining();
+    const minutes = Math.floor(total / 60);
+    const seconds = total % 60;
+    return `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+  });
   readonly saveStatus = signal('');
   answers: Record<string, string[] | undefined> = {};
   private timer?: number;

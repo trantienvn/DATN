@@ -1,7 +1,7 @@
 @if (error()) { <p role="alert">{{ error() }}</p> }
 @if (attempt(); as exam) {
   <header class="card">
-    <strong>Còn {{ remaining() }} giây</strong>
+    <strong>Còn lại {{ remainingLabel() }}</strong>
     <span aria-live="polite">{{ saveStatus() }}</span>
     <button class="btn-primary" [disabled]="busy()" (click)="submit()">Nộp bài</button>
   </header>
