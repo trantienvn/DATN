@@ -1,6 +1,6 @@
 # Kiểm chứng mã nguồn và đối chiếu báo cáo
 
-Ngày kiểm chứng: 21/12/2026. Commit: `2c5c8a4` (nhánh `develop`) **cộng các thay đổi chưa commit** bổ sung phần còn thiếu của tuần 1 đến tuần 6. Mục ghi "đã sửa" là kết quả sau thay đổi; mục 2.1 và 2.2 chạy trên `2c5c8a4`, chưa chạy lại. Trong `.tex` chỉ sửa lệnh chèn hình (V0).
+Ngày kiểm chứng: 21/12/2026. Commit: `2c5c8a4` (nhánh `develop`) **cộng các thay đổi chưa commit** bổ sung phần còn thiếu của tuần 1 đến tuần 6. Mục ghi "đã sửa" là kết quả sau thay đổi; mục 2.1 và 2.2 chạy trên `2c5c8a4`, chưa chạy lại. Trong `.tex` chỉ sửa phần chèn hình (V0, mục 5.2).
 
 ## 1. Tóm tắt
 
@@ -245,15 +245,15 @@ Các điểm kiểm tra riêng:
 
 ### 5.2 Hình
 
-Báo cáo tham chiếu 11 hình. **Đã có 7 sơ đồ, còn thiếu 4 ảnh màn hình.** Đã sửa lệnh `\chenhinh` ở 3 chương để tìm hình trong `tai_nguyen/` và giới hạn chiều cao (V0); biên dịch thử đạt, 43 trang.
+Báo cáo tham chiếu 13 hình dạng tệp. **Đã có 9 sơ đồ, còn thiếu 4 ảnh màn hình.** Đã sửa lệnh chèn hình (V0), đặt 5 hình rộng trên trang nằm ngang và thay ERD chung bằng 3 bản tách nhóm; biên dịch thử đạt, 47 trang.
 
 | Tệp cần có | Nguồn |
 |---|---|
-| `bpmn_as_is.pdf`, `bpmn_to_be.pdf`, `use_case.pdf`, `erd.pdf`, `kien_truc.pdf`, `sd_tao_giao_de.pdf`, `sd_sinh_cau_hoi.pdf` | **Đã chèn**, chép từ `DA/diagram/pdf/` sang `DA/report/tai_nguyen/` |
+| `bpmn_as_is.pdf`, `bpmn_to_be.pdf`, `use_case.pdf`, `erd_1` đến `erd_3`, `kien_truc.pdf`, `sd_tao_giao_de.pdf`, `sd_sinh_cau_hoi.pdf` | **Đã chèn**, chép từ `DA/diagram/pdf/` sang `DA/report/tai_nguyen/` |
 | `ui_ngan_hang_cau_hoi.png`, `ui_thong_ke.png` | Chụp lại vì giao diện đã đổi; ảnh trong `docs/guides/images/` là bản cũ |
 | `ui_lam_bai.png` | `docs/guides/images/lam-bai.png` |
 | `ui_tro_ly_ai.png` | Nên chụp lại với LLM thật. `docs/guides/teacher.md` ghi rõ ảnh `xac-nhan-de.png` dùng phản hồi mô phỏng |
-| `trien_khai.pdf`, `sd_lam_bai.pdf`, `trang_thai.pdf`, `erd_1` đến `erd_3` | **Đã vẽ** trong `DA/diagram/pdf/` nhưng báo cáo chưa tham chiếu. `erd.pdf` có 15 bảng nên chữ nhỏ trên khổ A4; ba hình ERD tách nhóm dễ đọc hơn |
+| `trien_khai.pdf`, `sd_lam_bai.pdf`, `trang_thai.pdf`, `erd.pdf` | **Đã vẽ** trong `DA/diagram/pdf/` nhưng báo cáo không tham chiếu. `erd.pdf` đủ 15 bảng nên chữ quá nhỏ trên khổ A4 |
 
 LaTeX: có `main.tex`, không thiếu mục nào trong `.bib`, chỉ còn vài cảnh báo tràn lề nhỏ (lớn nhất 15 pt).
 
@@ -276,7 +276,7 @@ Công sức: **Nhỏ** là sửa trong 1–2 file; **Vừa** là vài file kèm 
 | P1 | Thẻ xác nhận hiển thị tên đề, câu hỏi, lớp, giờ mở và đóng | 3.3 | Vừa |
 | Xong | Điểm từng sinh viên và biểu đồ phân bố điểm | 3.1 | – |
 | P1 | Hướng dẫn quản trị viên có ảnh | 4.2 | Nhỏ |
-| P1 | Chụp 4 ảnh màn hình (7 sơ đồ đã chèn); sửa các mục sai ở phần 5 | 2.3, báo cáo | Nhỏ |
+| P1 | Chụp 4 ảnh màn hình (9 sơ đồ đã chèn); sửa các mục sai ở phần 5 | 2.3, báo cáo | Nhỏ |
 | P2 | Sửa lỗi tên tệp tiếng Việt khi tải lên | 3.1 | Nhỏ |
 | P2 | Thêm màn đổi mật khẩu (chặn token của tài khoản bị khóa: xong) | 3.1 | Nhỏ |
 | P2 | Đưa truy vấn Prisma về repository; bỏ bản chép luật đáp án | 2.3 | Vừa |
