@@ -1,6 +1,6 @@
 # Kiểm chứng mã nguồn và đối chiếu báo cáo
 
-Ngày kiểm chứng: 21/12/2026. Commit: `2c5c8a4` (nhánh `develop`) **cộng các thay đổi chưa commit** bổ sung phần còn thiếu của tuần 1 đến tuần 6. Mục ghi "đã sửa" là kết quả sau thay đổi; mục 2.1 và 2.2 chạy trên `2c5c8a4`, chưa chạy lại. Không sửa `.tex`.
+Ngày kiểm chứng: 21/12/2026. Commit: `2c5c8a4` (nhánh `develop`) **cộng các thay đổi chưa commit** bổ sung phần còn thiếu của tuần 1 đến tuần 6. Mục ghi "đã sửa" là kết quả sau thay đổi; mục 2.1 và 2.2 chạy trên `2c5c8a4`, chưa chạy lại. Trong `.tex` chỉ sửa lệnh chèn hình (V0).
 
 ## 1. Tóm tắt
 
@@ -245,11 +245,11 @@ Các điểm kiểm tra riêng:
 
 ### 5.2 Hình
 
-Báo cáo tham chiếu 11 hình và **thiếu cả 11**. Ngoài ra có lỗi ở lệnh `\chenhinh`: `\IfFileExists` không tìm trong `\graphicspath`. Đã thử: đặt ảnh vào `tai_nguyen/` thì vẫn hiện khung giữ chỗ. Cần áp V0 trước khi chèn hình.
+Báo cáo tham chiếu 11 hình. **Đã có 7 sơ đồ, còn thiếu 4 ảnh màn hình.** Đã sửa lệnh `\chenhinh` ở 3 chương để tìm hình trong `tai_nguyen/` và giới hạn chiều cao (V0); biên dịch thử đạt, 43 trang.
 
 | Tệp cần có | Nguồn |
 |---|---|
-| `bpmn_as_is.pdf`, `bpmn_to_be.pdf`, `use_case.pdf`, `erd.pdf`, `kien_truc.pdf`, `sd_tao_giao_de.pdf`, `sd_sinh_cau_hoi.pdf` | **Đã vẽ**, đúng tên tệp, trong `DA/diagram/pdf/` |
+| `bpmn_as_is.pdf`, `bpmn_to_be.pdf`, `use_case.pdf`, `erd.pdf`, `kien_truc.pdf`, `sd_tao_giao_de.pdf`, `sd_sinh_cau_hoi.pdf` | **Đã chèn**, chép từ `DA/diagram/pdf/` sang `DA/report/tai_nguyen/` |
 | `ui_ngan_hang_cau_hoi.png`, `ui_thong_ke.png` | Chụp lại vì giao diện đã đổi; ảnh trong `docs/guides/images/` là bản cũ |
 | `ui_lam_bai.png` | `docs/guides/images/lam-bai.png` |
 | `ui_tro_ly_ai.png` | Nên chụp lại với LLM thật. `docs/guides/teacher.md` ghi rõ ảnh `xac-nhan-de.png` dùng phản hồi mô phỏng |
@@ -276,7 +276,7 @@ Công sức: **Nhỏ** là sửa trong 1–2 file; **Vừa** là vài file kèm 
 | P1 | Thẻ xác nhận hiển thị tên đề, câu hỏi, lớp, giờ mở và đóng | 3.3 | Vừa |
 | Xong | Điểm từng sinh viên và biểu đồ phân bố điểm | 3.1 | – |
 | P1 | Hướng dẫn quản trị viên có ảnh | 4.2 | Nhỏ |
-| P1 | Áp V0, chép 7 sơ đồ từ `DA/diagram/pdf/`, chụp 4 ảnh màn hình; sửa các mục sai ở phần 5 | 2.3, báo cáo | Nhỏ |
+| P1 | Chụp 4 ảnh màn hình (7 sơ đồ đã chèn); sửa các mục sai ở phần 5 | 2.3, báo cáo | Nhỏ |
 | P2 | Sửa lỗi tên tệp tiếng Việt khi tải lên | 3.1 | Nhỏ |
 | P2 | Thêm màn đổi mật khẩu (chặn token của tài khoản bị khóa: xong) | 3.1 | Nhỏ |
 | P2 | Đưa truy vấn Prisma về repository; bỏ bản chép luật đáp án | 2.3 | Vừa |

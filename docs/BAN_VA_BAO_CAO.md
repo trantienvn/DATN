@@ -1,12 +1,12 @@
 # Bản vá đề xuất cho báo cáo
 
-**Chưa áp dụng.** Đường dẫn tính từ `DA/report/chuong/`. Căn cứ: `docs/KIEM_CHUNG_MA_NGUON.md`, commit `2c5c8a4` cộng các thay đổi chưa commit ngày 21/12/2026.
+**Mới áp dụng V0**, các bản vá khác thì chưa. Đường dẫn tính từ `DA/report/chuong/`. Căn cứ: `docs/KIEM_CHUNG_MA_NGUON.md`, commit `2c5c8a4` cộng các thay đổi chưa commit ngày 21/12/2026.
 
 Phần lớn bản vá mô tả **mã hiện tại**. Nếu bạn sửa mã trước (cột "Hoặc sửa mã"), hãy giữ câu gốc và bỏ bản vá đó. Câu chữ chỉ là gợi ý; sinh viên tự chỉnh theo văn phong của mình.
 
 | Bản vá | Nội dung | Áp dụng ngay? | Hoặc sửa mã |
 |---|---|---|---|
-| V0 | Lệnh chèn hình | Có | – |
+| V0 | Lệnh chèn hình | **Đã áp dụng** 21/12/2026 | – |
 | V1 | Mô tả kiểm thử | Có, vì hiện đang sai sự thật | Viết thêm test |
 | V2 | Repository và Prisma | Tùy | Chuyển truy vấn về repository |
 | V3 | Swagger | Tùy | Bổ sung 5 API Agent (việc nhỏ, nên làm) |
@@ -33,7 +33,7 @@ Trước (giống nhau ở cả ba tệp):
 Sau:
 
 ```latex
-\providecommand{\chenhinh}[2]{\IfFileExists{tai_nguyen/#1}{\includegraphics[width=0.95\textwidth]{tai_nguyen/#1}}{\fbox{\parbox{0.9\textwidth}{\centering Chèn hình: #2}}}}
+\providecommand{\chenhinh}[2]{\IfFileExists{tai_nguyen/#1}{\includegraphics[width=0.95\textwidth,height=0.8\textheight,keepaspectratio]{tai_nguyen/#1}}{\fbox{\parbox{0.9\textwidth}{\centering Chèn hình: #2}}}}
 ```
 
 Cách này dành cho việc biên dịch từ `main.tex`. Đặt mọi hình vào `DA/report/tai_nguyen/`.
