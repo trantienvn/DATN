@@ -154,6 +154,9 @@ importers:
       '@angular/router':
         specifier: ^20.3.0
         version: 20.3.36(@angular/common@20.3.36(@angular/core@20.3.36(@angular/compiler@20.3.36)(rxjs@7.8.2)(zone.js@0.15.1))(rxjs@7.8.2))(@angular/core@20.3.36(@angular/compiler@20.3.36)(rxjs@7.8.2)(zone.js@0.15.1))(@angular/platform-browser@20.3.36(@angular/animations@20.3.36(@angular/core@20.3.36(@angular/compiler@20.3.36)(rxjs@7.8.2)(zone.js@0.15.1)))(@angular/common@20.3.36(@angular/core@20.3.36(@angular/compiler@20.3.36)(rxjs@7.8.2)(zone.js@0.15.1))(rxjs@7.8.2))(@angular/core@20.3.36(@angular/compiler@20.3.36)(rxjs@7.8.2)(zone.js@0.15.1)))(rxjs@7.8.2)
+      lucide-angular:
+        specifier: ^1.0.0
+        version: 1.0.0(@angular/common@20.3.36(@angular/core@20.3.36(@angular/compiler@20.3.36)(rxjs@7.8.2)(zone.js@0.15.1))(rxjs@7.8.2))(@angular/core@20.3.36(@angular/compiler@20.3.36)(rxjs@7.8.2)(zone.js@0.15.1))
       rxjs:
         specifier: ~7.8.2
         version: 7.8.2
@@ -3053,6 +3056,13 @@ packages:
 
   lru-cache@5.1.1:
     resolution: {integrity: sha512-KpNARQA3Iwv+jTA0utUVVbrh+Jlrr1Fv0e56GGzAFOXN7dk/FviaDW8LHmK52DlcH4WP2n6gI8vN1aesBFgo9w==}
+
+  lucide-angular@1.0.0:
+    resolution: {integrity: sha512-YxCNEXHUz2IzAZIlxU4CkD55ljMjOlm3/am4eqadX/qkFszyGDzZwtbWOP1wj6vlbn/BNL4RhJeXbusLz96ajg==}
+    deprecated: Package deprecated. Please use @lucide/angular instead.
+    peerDependencies:
+      '@angular/common': 13.x - 21.x
+      '@angular/core': 13.x - 21.x
 
   magic-string@0.30.17:
     resolution: {integrity: sha512-sNPKHvyjVf7gyjwS4xGTaW/mCnF8wnjtifKBEhxfZ7E/S8tQ0rssrwGNn6q8JH/ohItJfSQp9mBtQYuTlH5QnA==}
@@ -6803,6 +6813,12 @@ snapshots:
   lru-cache@5.1.1:
     dependencies:
       yallist: 3.1.1
+
+  lucide-angular@1.0.0(@angular/common@20.3.36(@angular/core@20.3.36(@angular/compiler@20.3.36)(rxjs@7.8.2)(zone.js@0.15.1))(rxjs@7.8.2))(@angular/core@20.3.36(@angular/compiler@20.3.36)(rxjs@7.8.2)(zone.js@0.15.1)):
+    dependencies:
+      '@angular/common': 20.3.36(@angular/core@20.3.36(@angular/compiler@20.3.36)(rxjs@7.8.2)(zone.js@0.15.1))(rxjs@7.8.2)
+      '@angular/core': 20.3.36(@angular/compiler@20.3.36)(rxjs@7.8.2)(zone.js@0.15.1)
+      tslib: 2.9.1
 
   magic-string@0.30.17:
     dependencies:

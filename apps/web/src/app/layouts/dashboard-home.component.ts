@@ -1,16 +1,23 @@
 import { Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { ArrowRight, Bot, BookOpen, Info, LayoutDashboard, LucideAngularModule, Sparkles } from 'lucide-angular';
 import { SessionService } from '../core/auth/session.service';
 import type { UserRole } from '../core/auth/auth.models';
 
 @Component({
   selector: 'app-dashboard-home',
   standalone: true,
-  imports: [RouterLink],
+  imports: [RouterLink, LucideAngularModule],
   templateUrl: './dashboard-home.component.html',
   styleUrl: './dashboard-home.component.css',
 })
 export class DashboardHomeComponent {
+  protected readonly ArrowRightIcon = ArrowRight;
+  protected readonly BotIcon = Bot;
+  protected readonly ManageIcon = LayoutDashboard;
+  protected readonly StudyIcon = BookOpen;
+  protected readonly InfoIcon = Info;
+  protected readonly SparklesIcon = Sparkles;
   private readonly session = inject(SessionService);
   readonly role = computed<UserRole>(() => this.session.user()?.role ?? 'STUDENT');
   readonly greeting = computed(() => ({ ADMIN: 'Xin chào, quản trị viên', TEACHER: 'Xin chào, giảng viên', STUDENT: 'Xin chào, học sinh' })[this.role()]);

@@ -155,13 +155,13 @@
               <span class="table-value">{{ isTeacher() ? item.joinCode : item.teacher?.fullName }}</span>
               <span class="table-value">{{ item.studentCount ?? item._count?.enrollments ?? 0 }} sinh viên</span>
               <span class="table-value">{{ item.chapterCount ?? item._count?.chapters ?? 0 }} chương</span>
-              <span class="open-arrow">↗</span>
+              <span class="open-arrow"><lucide-icon [img]="ArrowUpRightIcon" [size]="16" /></span>
             </button>
           }
         </div>
       } @else {
         <div class="empty-list">
-          <span class="empty-icon">⌂</span>
+          <span class="empty-icon"><lucide-icon [img]="SchoolIcon" [size]="22" /></span>
           <h2>{{ isTeacher() ? 'Tạo lớp học đầu tiên' : 'Bạn chưa tham gia lớp học' }}</h2>
           <p>{{ isTeacher() ? 'Tạo một lớp để chia sẻ mã tham gia và bắt đầu tổ chức nội dung.' : 'Nhập mã tham gia do giảng viên cung cấp để vào lớp.' }}</p>
           <button class="btn-text-action" type="button" (click)="openMainDialog()">{{ isTeacher() ? 'Tạo lớp mới' : 'Nhập mã tham gia' }} <span>→</span></button>
@@ -175,7 +175,7 @@
       <section class="dialog" role="dialog" aria-modal="true" [attr.aria-labelledby]="createdClassroom() ? 'created-title' : 'dialog-title'" (click)="$event.stopPropagation()">
         <button class="close" type="button" aria-label="Đóng" (click)="closeDialog()">×</button>
         @if (createdClassroom()) {
-          <div class="success-mark">✓</div><p class="context">ĐÃ TẠO LỚP HỌC</p><h2 id="created-title">{{ createdClassroom()?.name }}</h2><p class="dialog-copy">Chia sẻ mã này với sinh viên để họ tham gia lớp học.</p>
+          <div class="success-mark"><lucide-icon [img]="CheckIcon" [size]="18" /></div><p class="context">ĐÃ TẠO LỚP HỌC</p><h2 id="created-title">{{ createdClassroom()?.name }}</h2><p class="dialog-copy">Chia sẻ mã này với sinh viên để họ tham gia lớp học.</p>
           <div class="large-code">{{ createdClassroom()?.joinCode }}</div>
           <button class="btn-primary full" type="button" (click)="copyCreatedCode()">{{ copied() ? 'Đã sao chép mã' : 'Sao chép mã tham gia' }}</button>
           <button class="btn-quiet full" type="button" (click)="showCreatedClassroom()">Mở lớp học</button>

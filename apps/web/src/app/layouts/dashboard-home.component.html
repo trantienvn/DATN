@@ -11,7 +11,7 @@
       <h1>{{ greeting() }}</h1>
       <p class="subtitle">Chào mừng bạn đến với không gian học tập và khảo thí.</p>
     </div>
-    <div class="welcome-art"><span>✦</span><i>✧</i><b>◌</b></div>
+    <div class="welcome-art"><span><lucide-icon [img]="SparklesIcon" [size]="28" /></span></div>
   </div>
   <div class="section-heading">
     <div>
@@ -22,29 +22,29 @@
   </div>
   <div class="cards">
     <article class="card feature-card">
-      <div class="feature-icon blue">⌘</div>
+      <div class="feature-icon blue"><lucide-icon [img]="ManageIcon" [size]="18" /></div>
       <span class="card-kicker">QUẢN LÝ</span>
       <h3>{{ primaryTitle() }}</h3>
       <p>{{ primaryDescription() }}</p>
-      <span class="coming">SẮP RA MẮT <span>→</span></span>
+      <span class="coming">SẮP RA MẮT <lucide-icon [img]="ArrowRightIcon" [size]="13" /></span>
     </article>
     <article class="card feature-card">
-      <div class="feature-icon mint">▤</div>
+      <div class="feature-icon mint"><lucide-icon [img]="StudyIcon" [size]="18" /></div>
       <span class="card-kicker">HỌC TẬP</span>
       <h3>{{ secondaryTitle() }}</h3>
       <p>{{ secondaryDescription() }}</p>
-      <span class="coming">SẮP RA MẮT <span>→</span></span>
+      <span class="coming">SẮP RA MẮT <lucide-icon [img]="ArrowRightIcon" [size]="13" /></span>
     </article>
     <article class="card feature-card assistant">
-      <div class="feature-icon violet">✳</div>
+      <div class="feature-icon violet"><lucide-icon [img]="BotIcon" [size]="18" /></div>
       <span class="card-kicker">AI ASSISTANT</span>
       <h3>Trợ lý AI</h3>
       <p>Đang trong quá trình phát triển để hỗ trợ bạn tốt hơn.</p>
-      <span class="coming">SẮP RA MẮT <span>→</span></span>
+      <span class="coming">SẮP RA MẮT <lucide-icon [img]="ArrowRightIcon" [size]="13" /></span>
     </article>
   </div>
   <div class="card notice">
-    <div class="notice-icon">i</div>
+    <div class="notice-icon"><lucide-icon [img]="InfoIcon" [size]="16" /></div>
     <div>
       <strong>Nền tảng đang được hoàn thiện</strong>
       <p>Đây là phiên bản nền tảng ban đầu. Các tính năng lớp học và bài thi sẽ được bổ sung trong những phiên bản tiếp theo.</p>

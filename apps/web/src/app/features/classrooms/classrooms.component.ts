@@ -9,15 +9,19 @@ import { ClassResultsComponent } from './class-results.component';
 import { ClassroomsApi } from './classrooms.api';
 import { apiErrorCode, type ApiErrorResponse, type Classroom } from './classroom.models';
 import type { DocumentItem, Question } from './question.models';
+import { ArrowUpRight, Check, LucideAngularModule, School } from 'lucide-angular';
 
 @Component({
   selector: 'app-classrooms',
   standalone: true,
-  imports: [DatePipe, ClassExamsComponent, ClassResultsComponent],
+  imports: [DatePipe, ClassExamsComponent, ClassResultsComponent, LucideAngularModule],
   templateUrl: './classrooms.component.html',
   styleUrl: './classrooms.component.css',
 })
 export class ClassroomsComponent {
+  protected readonly ArrowUpRightIcon = ArrowUpRight;
+  protected readonly SchoolIcon = School;
+  protected readonly CheckIcon = Check;
   readonly session = inject(SessionService);
   private readonly api = inject(ClassroomsApi);
   private readonly router = inject(Router);

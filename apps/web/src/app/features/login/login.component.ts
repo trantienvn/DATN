@@ -10,7 +10,7 @@ import { SessionService } from '../../core/auth/session.service';
   template: `
     <main class="page">
       <section class="card">
-        <div class="brand-mark">T</div>
+        <img class="brand-logo" src="/logo.svg" alt="Trắc Nghiệm" />
         <p class="eyebrow">NỀN TẢNG HỌC TẬP SỐ</p>
         <h1>Chào mừng trở lại</h1>
         <p class="subtitle">Đăng nhập để tiếp tục đến không gian học tập của bạn.</p>
@@ -60,6 +60,7 @@ import { SessionService } from '../../core/auth/session.service';
       :host { display: block; min-height: 100vh; }
       .page { min-height: 100vh; display: grid; place-items: center; padding: 40px 20px 24px; background: radial-gradient(ellipse at 18% 15%, #e6eeff 0, transparent 34%), radial-gradient(ellipse at 90% 85%, #e0f4f1 0, transparent 32%), #f5f7fb; }
       .card { width: min(100%, 448px); padding: 40px 42px 32px; border: 1px solid #e6eaf2; border-radius: 18px; background: rgba(255,255,255,.96); box-shadow: 0 24px 70px rgba(33,55,92,.10); }
+      .brand-logo { display: block; height: 48px; width: auto; max-width: 200px; margin-bottom: 4px; }
       .brand-mark { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 13px; background: #3158d5; color: white; font-weight: 700; font-size: 21px; box-shadow: 0 8px 18px #3158d544; }
       .eyebrow { margin: 28px 0 9px; color: #4c68c5; font-size: 10px; font-weight: 700; letter-spacing: .16em; }
       h1 { margin: 0; color: #172b4d; font-size: 25px; letter-spacing: -.04em; }

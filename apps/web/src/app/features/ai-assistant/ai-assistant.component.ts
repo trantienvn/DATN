@@ -1,4 +1,5 @@
 import { DatePipe } from '@angular/common';
+import { Check, Info, LoaderCircle, LucideAngularModule, X } from 'lucide-angular';
 import { Component, inject, OnInit, signal } from '@angular/core';
 import {
   AiAssistantService,
@@ -32,11 +33,15 @@ const TOOL_LABELS: Record<string, string> = {
 @Component({
   selector: 'app-ai-assistant',
   standalone: true,
-  imports: [DatePipe],
+  imports: [DatePipe, LucideAngularModule],
   templateUrl: './ai-assistant.component.html',
   styleUrl: './ai-assistant.component.css',
 })
 export class AiAssistantComponent implements OnInit {
+  protected readonly InfoIcon = Info;
+  protected readonly LoaderIcon = LoaderCircle;
+  protected readonly CheckIcon = Check;
+  protected readonly XIcon = X;
   private readonly api = inject(AiAssistantService);
   private abortController: AbortController | null = null;
 

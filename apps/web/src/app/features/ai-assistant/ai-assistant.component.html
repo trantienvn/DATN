@@ -26,7 +26,7 @@
 
   <section class="card chat-panel">
     <div class="ai-notice">
-      <span>ⓘ</span>
+      <lucide-icon [img]="InfoIcon" [size]="14" />
       <span>Nội dung AI sinh ra cần được giảng viên kiểm tra trước khi sử dụng.</span>
     </div>
 
@@ -62,7 +62,11 @@
           @for (step of toolSteps(); track $index) {
             <div class="step">
               <span class="step-icon">
-                {{ step.status === 'RUNNING' ? '⏳' : step.status === 'SUCCESS' ? '✓' : '✕' }}
+                @switch (step.status) {
+                  @case ('RUNNING') { <lucide-icon class="spin" [img]="LoaderIcon" [size]="14" /> }
+                  @case ('SUCCESS') { <lucide-icon class="ok" [img]="CheckIcon" [size]="14" /> }
+                  @default { <lucide-icon class="err" [img]="XIcon" [size]="14" /> }
+                }
               </span>
               <span>{{ step.label }}</span>
             </div>
