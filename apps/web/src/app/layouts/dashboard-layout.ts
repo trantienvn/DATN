@@ -40,7 +40,9 @@ export class DashboardLayoutComponent {
     const items: NavItem[] = [
       { label: 'Tổng quan', icon: '⌂', link: ['/', prefix], exact: true },
     ];
-    if (this.role() !== 'ADMIN') {
+    if (this.role() === 'ADMIN') {
+      items.push({ label: 'Tài khoản', icon: '☺', link: ['/', prefix, 'users'], exact: false });
+    } else {
       items.push({ label: 'Lớp học', icon: '▦', link: ['/', prefix, 'classrooms'], exact: false });
     }
     if (this.role() === 'TEACHER') {

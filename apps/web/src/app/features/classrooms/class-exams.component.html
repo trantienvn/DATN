@@ -1,0 +1,117 @@
+<section class="panel">
+  @if (error()) { <p class="error-message" role="alert">{{ error() }}</p> }
+
+  @switch (view()) {
+    @case ('list') {
+      <header>
+        <div><h2>Đề thi</h2><p>Tạo đề, xác nhận, rồi giao cho lớp</p></div>
+        <button class="btn-primary small" type="button" (click)="edit(null)">Tạo đề</button>
+      </header>
+      @if (loading()) { <p>Đang tải…</p> }
+      @for (exam of exams(); track exam.id) {
+        <article>
+          <div class="row">
+            <div class="grow">
+              <strong>{{ exam.title }}</strong>
+              <small>{{ exam.questionCount }} câu · {{ exam.durationMinutes }} phút</small>
+            </div>
+            <span class="status" [attr.data-status]="exam.status">{{ examStatus[exam.status] }}</span>
+            <button class="btn-text-action" type="button" (click)="preview(exam)">Xem</button>
+            @if (!assignedExamIds().has(exam.id)) {
+              <button class="btn-text-action" type="button" (click)="edit(exam)">Sửa</button>
+            }
+            @if (exam.status === 'CONFIRMED') {
+              <button class="btn-text-action" type="button" (click)="startAssign(exam)">Giao đề</button>
+            } @else {
+              <button class="btn-text-action" type="button" [disabled]="busy()" (click)="confirmExam(exam)">Xác nhận đề</button>
+            }
+          </div>
+          @if (assigning() === exam.id) {
+            <form class="assign" (submit)="$event.preventDefault(); assign(exam)">
+              <label>Mở lúc<input type="datetime-local" required [value]="openAt()" (input)="openAt.set(value($event))" /></label>
+              <label>Đóng lúc<input type="datetime-local" required [value]="closeAt()" (input)="closeAt.set(value($event))" /></label>
+              <button class="btn-primary small" type="submit" [disabled]="busy()">Tạo bài giao</button>
+              <button class="btn-quiet" type="button" (click)="assigning.set('')">Hủy</button>
+            </form>
+          }
+        </article>
+      } @empty {
+        @if (!loading()) { <p class="empty">Chưa có đề thi. Tạo đề từ các câu hỏi đã duyệt của lớp.</p> }
+      }
+
+      <header class="second"><div><h2>Bài đã giao</h2><p>Sinh viên chỉ thấy bài sau khi giảng viên xác nhận</p></div></header>
+      @for (item of assignments(); track item.id) {
+        <article class="row">
+          <div class="grow">
+            <strong>{{ item.title }}</strong>
+            <small>{{ item.openAt | date:'HH:mm dd/MM/yyyy' }} đến {{ item.closeAt | date:'HH:mm dd/MM/yyyy' }}</small>
+          </div>
+          <span class="status" [attr.data-status]="item.effectiveStatus">{{ assignmentStatus[item.effectiveStatus] }}</span>
+          @if (item.effectiveStatus === 'PENDING_CONFIRM') {
+            <button class="btn-text-action" type="button" [disabled]="busy()" (click)="confirmAssignment(item)">Xác nhận giao</button>
+          }
+        </article>
+      } @empty {
+        @if (!loading()) { <p class="empty">Chưa giao bài nào.</p> }
+      }
+    }
+
+    @case ('edit') {
+      <header>
+        <h2>{{ current() ? 'Sửa đề thi' : 'Tạo đề thi' }}</h2>
+        <button class="btn-quiet" type="button" (click)="view.set('list')">Quay lại</button>
+      </header>
+      @if (current()?.status === 'CONFIRMED') { <p>Lưu thay đổi sẽ đưa đề về trạng thái nháp, cần xác nhận lại.</p> }
+      <form (submit)="$event.preventDefault(); save()">
+        <div class="fields">
+          <label class="grow">Tên đề<input maxlength="150" required [value]="title()" (input)="title.set(value($event))" placeholder="Ví dụ: Kiểm tra giữa kỳ" /></label>
+          <label>Thời gian (phút)<input type="number" min="5" max="300" required [value]="duration()" (input)="duration.set(+value($event))" /></label>
+        </div>
+        <div class="fields">
+          <label>Chương
+            <select (change)="chapterFilter.set(value($event))">
+              <option value="">Tất cả chương</option>
+              @for (chapter of chapters(); track chapter.id) { <option [value]="chapter.id">{{ chapter.name }}</option> }
+            </select>
+          </label>
+          <label>Độ khó
+            <select (change)="difficultyFilter.set(value($event))">
+              <option value="">Tất cả</option>
+              <option value="EASY">Dễ</option>
+              <option value="MEDIUM">Trung bình</option>
+              <option value="HARD">Khó</option>
+            </select>
+          </label>
+          <strong class="picked" aria-live="polite">Đã chọn {{ selected().length }}/100 câu</strong>
+        </div>
+        <div class="questions">
+          @for (question of visibleQuestions(); track question.id) {
+            <label class="pick">
+              <input type="checkbox" [checked]="selected().includes(question.id)" (change)="toggle(question.id, checked($event))" />
+              <span>{{ question.content }}<small>{{ difficulty[question.difficulty] }}</small></span>
+            </label>
+          } @empty { <p class="empty">Không có câu hỏi đã duyệt nào phù hợp.</p> }
+        </div>
+        <button class="btn-primary" type="submit" [disabled]="busy() || !canSave()">{{ busy() ? 'Đang lưu…' : 'Lưu đề' }}</button>
+      </form>
+    }
+
+    @case ('preview') {
+      <header>
+        <div><h2>{{ current()!.title }}</h2><p>{{ current()!.questionCount }} câu · {{ current()!.durationMinutes }} phút · {{ examStatus[current()!.status] }}</p></div>
+        <button class="btn-quiet" type="button" (click)="view.set('list')">Quay lại</button>
+      </header>
+      <ol>
+        @for (question of current()!.questions; track question.id) {
+          <li>{{ question.content }}
+            <ul>
+              @for (option of question.options; track $index) {
+                <li [class.correct]="option.isCorrect">{{ option.content }}{{ option.isCorrect ? ' (đáp án đúng)' : '' }}</li>
+              }
+            </ul>
+          </li>
+        }
+      </ol>
+    }
+  }
+</section>

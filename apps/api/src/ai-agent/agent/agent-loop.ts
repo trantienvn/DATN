@@ -97,7 +97,8 @@ export class AgentLoop {
           }
         }
 
-        this.logger.log({
+        // Lưu ngay sau từng tool: lỗi LLM hoặc ngắt kết nối ở vòng sau không làm mất log.
+        await this.logger.log({
           toolName: call.name,
           arguments: call.input,
           result: result.data ?? result.error,

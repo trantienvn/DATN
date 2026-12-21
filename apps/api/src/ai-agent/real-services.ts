@@ -33,7 +33,7 @@ export class RealQuestionBankService implements QuestionBankService {
     difficulty?: 'EASY' | 'MEDIUM' | 'HARD';
     limit: number;
   }) {
-    const rows = await prisma.question.findMany({
+    return prisma.question.findMany({
       where: {
         classroomId: input.classroomId,
         status: 'APPROVED',
@@ -51,10 +51,6 @@ export class RealQuestionBankService implements QuestionBankService {
         chapter: { select: { id: true, name: true } },
       },
     });
-    return rows.map((r) => ({
-      ...r,
-      chapter: r.chapter ?? { id: '', name: 'Chung' },
-    }));
   }
 }
 
@@ -121,7 +117,7 @@ export class RealQuestionWriterService implements QuestionWriterService {
         options: q.options,
         source: 'AI',
         status: 'DRAFT',
-      } as Parameters<typeof questionsService.create>[1]);
+      });
       created.push({ id: saved.id, content: saved.content, type: saved.type });
     }
     return created;

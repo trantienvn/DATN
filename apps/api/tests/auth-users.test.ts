@@ -138,6 +138,20 @@ describe('Auth and users', () => {
     expect(createRes.body.data.passwordHash).toBeUndefined();
   });
 
+  it('applies account lock and role change to tokens already issued', async () => {
+    const adminToken = (await login('admin.test@aoe.local')).body.data.accessToken as string;
+    const studentLogin = (await login('student.test@aoe.local')).body.data as { accessToken: string; user: { id: string } };
+    const patch = (body: object) => request(app).patch(`/api/v1/users/${studentLogin.user.id}`).set('Authorization', `Bearer ${adminToken}`).send(body);
+    const as = (path: string) => request(app).get(path).set('Authorization', `Bearer ${studentLogin.accessToken}`);
+
+    expect((await patch({ isActive: false })).status).toBe(200);
+    expect((await as('/api/v1/auth/me')).status).toBe(401);
+    expect((await patch({ isActive: true, role: 'ADMIN' })).status).toBe(200);
+    expect((await as('/api/v1/users')).status).toBe(200);
+    expect((await patch({ role: 'STUDENT' })).status).toBe(200);
+    expect((await as('/api/v1/users')).status).toBe(403);
+  });
+
   it('returns 401 for /users without token', async () => {
     const res = await request(app).get('/api/v1/users');
     expect(res.status).toBe(401);

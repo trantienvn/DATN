@@ -4,6 +4,7 @@ import {
   CreateExamInputSchema,
   GenerateQuestionsInputSchema,
   GeneratedQuestionsPayloadSchema,
+  type GeneratedQuestionsPayload,
 } from '../schemas/agent-actions.schema.js';
 import { SearchQuestionBankInputSchema, SearchQuestionBankOutputSchema } from '../schemas/question-bank.schema.js';
 import { ClassResultsSchema, GetClassResultsInputSchema } from '../schemas/results.schema.js';
@@ -94,8 +95,9 @@ export function createAgentTools(
             '</document_data>',
           ].join('\n');
 
+          let questions: GeneratedQuestionsPayload | undefined;
           let lastError = 'LLM không trả về JSON hợp lệ.';
-          for (let attempt = 0; attempt < MAX_GENERATION_ATTEMPTS; attempt += 1) {
+          for (let attempt = 0; attempt < MAX_GENERATION_ATTEMPTS && !questions; attempt += 1) {
             const response = await llm.chat(
               [
                 { role: 'system', content: systemPrompt },
@@ -106,26 +108,26 @@ export function createAgentTools(
             const rawText = response.text ?? '';
             try {
               const json = JSON.parse(stripJsonFences(rawText));
-              const validated = GeneratedQuestionsPayloadSchema.parse(json) as {
-                content: string;
-                type: 'SINGLE_CHOICE' | 'MULTIPLE_CHOICE' | 'TRUE_FALSE';
-                difficulty: 'EASY' | 'MEDIUM' | 'HARD';
-                explanation?: string;
-                options: { content: string; isCorrect: boolean }[];
-              }[];
-              const created = await questionWriter.createDraftQuestions(context.userId, {
-                classroomId: String(parsed.classroomId),
-                chapterId: parsed.chapterId ? String(parsed.chapterId) : undefined,
-                documentId: String(parsed.documentId),
-                questions: validated,
-              });
-              return { created };
+              const validated = GeneratedQuestionsPayloadSchema.parse(json);
+              if (validated.length !== parsed.count || validated.some((question) => question.type !== parsed.type)) {
+                throw new Error(`Cần đúng ${parsed.count} câu hỏi loại ${parsed.type}, LLM trả về ${validated.length} câu.`);
+              }
+              questions = validated;
             } catch (err) {
               lastError = err instanceof Error ? err.message : 'Dữ liệu câu hỏi không hợp lệ.';
             }
           }
 
-          throw new Error(`Không thể sinh câu hỏi hợp lệ sau ${MAX_GENERATION_ATTEMPTS} lần thử: ${lastError}`);
+          if (!questions) {
+            throw new Error(`Không thể sinh câu hỏi hợp lệ sau ${MAX_GENERATION_ATTEMPTS} lần thử: ${lastError}`);
+          }
+          const created = await questionWriter.createDraftQuestions(context.userId, {
+            classroomId: parsed.classroomId,
+            chapterId: parsed.chapterId,
+            documentId: parsed.documentId,
+            questions,
+          });
+          return { created };
         }),
     };
   }

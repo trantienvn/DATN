@@ -8,7 +8,7 @@ import { AgentLoop } from './agent/agent-loop.js';
 import { buildTeacherContextSnapshot } from './context-snapshot.js';
 import { VercelLlmClient } from './llm/vercel-llm-client.js';
 import { AGENT_TOOL_DEFINITIONS } from './llm/tool-definitions.js';
-import { InMemoryToolCallLogger } from './logs/tool-call-logger.js';
+import { PrismaToolCallLogger } from './logs/prisma-tool-call-logger.js';
 import {
   RealAssignmentToolService,
   RealClassroomAccessService,
@@ -57,13 +57,6 @@ function parsePagination(query: Record<string, unknown>) {
   const page = Math.max(1, Number(query.page) || 1);
   const limit = Math.min(100, Math.max(1, Number(query.limit) || 20));
   return { page, limit, skip: (page - 1) * limit };
-}
-
-function truncateJson(value: unknown, maxChars = 2000): unknown {
-  if (value === undefined || value === null) return null;
-  const serialized = JSON.stringify(value);
-  if (serialized.length <= maxChars) return value;
-  return { truncated: true, preview: serialized.slice(0, maxChars) };
 }
 
 function writeSse(res: import('express').Response, event: string, data: unknown): void {
@@ -226,7 +219,7 @@ agentRouter.post('/sessions/:id/messages', requireRole('TEACHER'), async (req, r
         baseUrl: env.LLM_BASE_URL,
         endpoint: env.LLM_ENDPOINT,
       });
-      const logger = new InMemoryToolCallLogger();
+      const logger = new PrismaToolCallLogger(session.id, teacherId);
       const tools = createAgentTools(
         new RealClassroomAccessService(),
         new RealQuestionBankService(),
@@ -264,31 +257,6 @@ agentRouter.post('/sessions/:id/messages', requireRole('TEACHER'), async (req, r
           }
         },
       });
-
-      for (const log of result.logs) {
-        await prisma.toolCallLog.create({
-          data: {
-            sessionId: session.id,
-            userId: teacherId,
-            toolName: log.toolName,
-            params: (log.arguments ?? {}) as object,
-            result: truncateJson(log.result) as object,
-            status: log.status,
-            durationMs: log.durationMs,
-          },
-        });
-        await prisma.agentMessage.create({
-          data: {
-            sessionId: session.id,
-            role: 'TOOL',
-            content: JSON.stringify({
-              tool: log.toolName,
-              status: log.status,
-              summary: truncateJson(log.result, 500),
-            }),
-          },
-        });
-      }
 
       if (!abortController.signal.aborted) {
         await prisma.agentMessage.create({

@@ -51,7 +51,7 @@ export class FakeQuestionBankService implements QuestionBankService {
   async search(input: SearchQuestionBankInput): Promise<Question[]> {
     return fakeQuestions
       .filter((_question, index) => index < 30)
-      .filter((question) => !input.chapterId || question.chapter.id === input.chapterId)
+      .filter((question) => !input.chapterId || question.chapter?.id === input.chapterId)
       .filter((question) => !input.type || question.type === input.type)
       .filter((question) => !input.difficulty || question.difficulty === input.difficulty)
       .slice(0, input.limit);

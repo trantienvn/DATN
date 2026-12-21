@@ -12,7 +12,7 @@
 
 ## 2. Soạn và duyệt câu hỏi
 
-1. Mở lớp, chọn **Ngân hàng câu hỏi → Thêm câu hỏi**. Nhập nội dung, chọn loại và độ khó.
+1. Mở lớp, chọn **Ngân hàng câu hỏi → Thêm câu hỏi**. Nhập nội dung, chọn loại, độ khó và chương.
 2. Với **Một đáp án**, đánh dấu một phương án đúng. Với **Nhiều đáp án**, đánh dấu tất cả phương án đúng. Với **Đúng / Sai**, chọn một trong hai. Dùng **Thêm đáp án** nếu cần, tối đa 6 phương án cho câu chọn lựa.
 3. Chọn **Lưu câu hỏi**. Câu tự soạn mặc định được duyệt. Để kiểm tra câu do AI tạo, lọc **Nháp**, chọn **Sửa**, kiểm tra cả nội dung lẫn đáp án, rồi lưu nếu có thay đổi.
 4. Chọn **Duyệt** cho từng câu đạt yêu cầu. Lọc **Đã duyệt** để kiểm tra các câu có thể dùng trong đề. Không thể xóa câu đã có trong đề hoặc sửa câu thuộc đề đã giao.
@@ -48,13 +48,17 @@ Chọn **Tài liệu → Tải tài liệu**, rồi chọn một tệp PDF có l
 
 ![Thẻ xác nhận giao đề sau khi đề thi đã được xác nhận](images/xac-nhan-giao.png)
 
-## 6. Xem thống kê
+### Làm trực tiếp, không dùng trợ lý
 
-Mở **Lớp học → Số học cơ bản → Thống kê**, chọn **Kiểm tra số học**. Đối chiếu số bài đã nộp với sĩ số, điểm trung bình, thấp nhất, cao nhất và tỉ lệ trả lời sai từng câu. Bộ mẫu có 10/10 bài đã nộp, điểm trung bình 6,4/10. Dấu “–” nghĩa là chưa có điểm để tính, không phải điểm 0.
+Mở lớp, chọn thẻ **Đề thi và giao đề**. Tại đây có thể tạo đề từ các câu đã duyệt, sửa, xem trước, xác nhận đề, rồi giao đề và xác nhận bản giao. Đề và bản giao do trợ lý tạo mà chưa xác nhận cũng nằm ở thẻ này, nên vẫn xác nhận được khi đã đóng hoặc tải lại trang trò chuyện.
+
+## 6. Xem kết quả
+
+Mở **Lớp học → Số học cơ bản → Kết quả**, chọn **Kiểm tra số học**. Đối chiếu số bài đã nộp với sĩ số, điểm trung bình, thấp nhất, cao nhất và tỉ lệ trả lời sai từng câu. Bên dưới có biểu đồ phân bố điểm và điểm của từng sinh viên. Bộ mẫu có 10/10 bài đã nộp, điểm trung bình 6,4/10. Dấu “–” nghĩa là chưa có điểm để tính, không phải điểm 0.
 
 ![Thống kê bài Kiểm tra số học và các câu có tỉ lệ sai cao nhất](images/thong-ke.png)
 
-Cũng có thể hỏi trợ lý: “Tóm tắt kết quả bài giao gần nhất của lớp Số học cơ bản và gợi ý nội dung cần ôn.” Nếu đã giao thêm bài, hãy nêu mã giao đề cần xem. Đối chiếu số liệu với thẻ **Thống kê** trước khi công bố.
+Cũng có thể hỏi trợ lý: “Tóm tắt kết quả bài giao gần nhất của lớp Số học cơ bản và gợi ý nội dung cần ôn.” Nếu đã giao thêm bài, hãy nêu mã giao đề cần xem. Đối chiếu số liệu với thẻ **Kết quả** trước khi công bố.
 
 ## Danh sách ảnh
 

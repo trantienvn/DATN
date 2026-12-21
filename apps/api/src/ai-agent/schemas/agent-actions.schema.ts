@@ -44,6 +44,8 @@ export const GeneratedQuestionItemSchema = z
 
 export const GeneratedQuestionsPayloadSchema = z.array(GeneratedQuestionItemSchema).min(1).max(20);
 
+export type GeneratedQuestionsPayload = z.infer<typeof GeneratedQuestionsPayloadSchema>;
+
 export const CreateExamInputSchema = z
   .object({
     classroomId: z.string().uuid(),

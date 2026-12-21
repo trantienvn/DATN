@@ -17,6 +17,11 @@ export const appRoutes: Routes = [
     data: { roles: ['ADMIN'] },
     children: [
       { path: '', component: DashboardHomeComponent, data: { breadcrumb: 'Tổng quan' } },
+      {
+        path: 'users',
+        loadComponent: () => import('./features/users/users.component').then(module => module.UsersComponent),
+        data: { breadcrumb: 'Tài khoản' },
+      },
     ],
   },
   {

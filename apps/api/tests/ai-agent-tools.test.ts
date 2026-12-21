@@ -144,6 +144,25 @@ describe('AI agent tools and guardrails', () => {
     expect(saved).toHaveLength(0);
   });
 
+  it('retries generate_questions until count and type match the request', async () => {
+    const saved: { type: string }[] = [];
+    const single = { content: 'Câu', type: 'SINGLE_CHOICE', difficulty: 'EASY', options: [{ content: 'A', isCorrect: true }, { content: 'B', isCorrect: false }] };
+    const trueFalse = { ...single, type: 'TRUE_FALSE' };
+    const tools = createAgentTools(new FakeClassroomAccessService(), new FakeQuestionBankService(), new FakeResultsService(), {
+      documentReader: { getDocumentText: async () => ({ id: DOCUMENT_ID, fileName: 'doc.txt', extractedText: 'abc' }) },
+      questionWriter: { createDraftQuestions: async (_uid, input) => { saved.push(...input.questions); return []; } },
+      llm: new FakeLlmClient([[trueFalse], [trueFalse, single], [trueFalse, trueFalse]].map((questions) => ({ text: JSON.stringify(questions) }))),
+    });
+
+    const res = await tools.generate_questions.execute(
+      { userId: TEACHER_ID },
+      { classroomId: CLASSROOM_ID, documentId: DOCUMENT_ID, count: 2, type: 'TRUE_FALSE' },
+    );
+
+    expect(res.status).toBe('SUCCESS');
+    expect(saved.map((question) => question.type)).toEqual(['TRUE_FALSE', 'TRUE_FALSE']);
+  });
+
   it('runs create_exam and assign_exam and emits confirmation_required events', async () => {
     const events: string[] = [];
     const logger = new InMemoryToolCallLogger();

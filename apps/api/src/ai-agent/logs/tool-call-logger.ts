@@ -9,14 +9,14 @@ export interface ToolCallLog {
 }
 
 export interface ToolCallLogger {
-  log(entry: ToolCallLog): void;
+  log(entry: ToolCallLog): void | Promise<void>;
   entries(): ToolCallLog[];
 }
 
 export class InMemoryToolCallLogger implements ToolCallLogger {
   private readonly logs: ToolCallLog[] = [];
 
-  log(entry: ToolCallLog): void {
+  log(entry: ToolCallLog): void | Promise<void> {
     this.logs.push(entry);
     console.log(`[agent tool ${entry.status}] ${entry.toolName} (${entry.durationMs}ms)`);
   }

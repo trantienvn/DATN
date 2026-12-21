@@ -1,17 +1,19 @@
 import { Component, computed, inject, signal } from '@angular/core';
-import { DatePipe, PercentPipe } from '@angular/common';
+import { DatePipe } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import { finalize } from 'rxjs';
 import { SessionService } from '../../core/auth/session.service';
 import type { UserRole } from '../../core/auth/auth.models';
-import { ClassroomsApi, type Statistics } from './classrooms.api';
-import type { ApiErrorResponse, Classroom } from './classroom.models';
+import { ClassExamsComponent } from './class-exams.component';
+import { ClassResultsComponent } from './class-results.component';
+import { ClassroomsApi } from './classrooms.api';
+import { apiErrorCode, type ApiErrorResponse, type Classroom } from './classroom.models';
 import type { DocumentItem, Question } from './question.models';
 
 @Component({
   selector: 'app-classrooms',
   standalone: true,
-  imports: [DatePipe, PercentPipe],
+  imports: [DatePipe, ClassExamsComponent, ClassResultsComponent],
   templateUrl: './classrooms.component.html',
   styleUrl: './classrooms.component.css',
 })
@@ -26,10 +28,7 @@ export class ClassroomsComponent {
   readonly classroom = signal<Classroom | null>(null);
   readonly students = signal<{ id: string; fullName: string; email: string; joinedAt: string }[]>([]);
   readonly chapters = signal<{ id: string; classroomId: string; name: string; orderIndex: number }[]>([]);
-  readonly activeTab = signal<'students' | 'chapters' | 'questions' | 'documents' | 'statistics'>('chapters');
-  readonly assignments = signal<{ id: string; title: string }[]>([]);
-  readonly stats = signal<Statistics | null>(null);
-  readonly selectedAssignment = signal('');
+  readonly activeTab = signal<'students' | 'chapters' | 'questions' | 'documents' | 'exams' | 'statistics'>('chapters');
   readonly questions = signal<Question[]>([]);
   readonly documents = signal<DocumentItem[]>([]);
   readonly questionStatus = signal('');
@@ -38,6 +37,7 @@ export class ClassroomsComponent {
   readonly questionContent = signal('');
   readonly questionType = signal<Question['type']>('SINGLE_CHOICE');
   readonly questionDifficulty = signal<Question['difficulty']>('MEDIUM');
+  readonly questionChapterId = signal('');
   readonly questionOptions = signal<{ content: string; isCorrect: boolean }[]>([{ content: '', isCorrect: true }, { content: '', isCorrect: false }]);
   readonly loading = signal(false);
   readonly saving = signal(false);
@@ -99,27 +99,6 @@ export class ClassroomsComponent {
     this.api.questions(this.classroomId, { limit: 100, ...(status ? { status } : {}) }).subscribe({ next: ({ data }) => this.questions.set(data), error: (error: ApiErrorResponse) => this.error.set(this.message(error)) });
   }
 
-  showStatistics() {
-    this.activeTab.set('statistics');
-    this.stats.set(null);
-    this.api.assignments(this.classroomId).subscribe({
-      next: ({ data }) => {
-        this.assignments.set(data);
-        if (data.length) this.loadStatistics(data[0].id);
-      },
-      error: () => this.error.set('Không tải được danh sách bài thi.'),
-    });
-  }
-
-  loadStatistics(id: string) {
-    this.selectedAssignment.set(id);
-    this.stats.set(null);
-    this.api.statistics(id).subscribe({
-      next: ({ data }) => { if (this.selectedAssignment() === id) this.stats.set(data); },
-      error: () => this.error.set('Không tải được thống kê.'),
-    });
-  }
-
   editQuestion(id: string) {
     this.api.question(id).subscribe({
       next: ({ data }) => this.openQuestionDialog(data),
@@ -133,7 +112,7 @@ export class ClassroomsComponent {
   }
 
   openQuestionDialog(question?: Question): void {
-    this.editingQuestion.set(question ?? null); this.questionContent.set(question?.content ?? ''); this.questionType.set(question?.type ?? 'SINGLE_CHOICE'); this.questionDifficulty.set(question?.difficulty ?? 'MEDIUM'); this.questionOptions.set(question?.options?.map((option) => ({ content: option.content, isCorrect: option.isCorrect })) ?? [{ content: '', isCorrect: true }, { content: '', isCorrect: false }]); this.dialogError.set(''); this.questionDialog.set(true);
+    this.editingQuestion.set(question ?? null); this.questionContent.set(question?.content ?? ''); this.questionType.set(question?.type ?? 'SINGLE_CHOICE'); this.questionDifficulty.set(question?.difficulty ?? 'MEDIUM'); this.questionChapterId.set(question?.chapterId ?? ''); this.questionOptions.set(question?.options?.map((option) => ({ content: option.content, isCorrect: option.isCorrect })) ?? [{ content: '', isCorrect: true }, { content: '', isCorrect: false }]); this.dialogError.set(''); this.questionDialog.set(true);
   }
   changeQuestionType(event: Event): void { this.questionType.set(this.inputValue(event) as Question['type']); this.resetOptions(); }
   changeQuestionDifficulty(event: Event): void { this.questionDifficulty.set(this.inputValue(event) as Question['difficulty']); }
@@ -143,10 +122,10 @@ export class ClassroomsComponent {
   updateOption(index: number, content: string): void { this.questionOptions.update((items) => items.map((option, i) => i === index ? { ...option, content } : option)); }
   toggleOption(index: number): void { this.questionOptions.update((items) => items.map((option, i) => this.questionType() === 'SINGLE_CHOICE' || this.questionType() === 'TRUE_FALSE' ? { ...option, isCorrect: i === index } : i === index ? { ...option, isCorrect: !option.isCorrect } : option)); }
   saveQuestion(): void {
-    const input = { classroomId: this.classroomId, content: this.questionContent().trim(), type: this.questionType(), difficulty: this.questionDifficulty(), options: this.questionOptions() };
+    const input = { classroomId: this.classroomId, content: this.questionContent().trim(), type: this.questionType(), difficulty: this.questionDifficulty(), chapterId: this.questionChapterId() || null, options: this.questionOptions() };
     this.saving.set(true); this.dialogError.set('');
     const request = this.editingQuestion() ? this.api.updateQuestion(this.editingQuestion()!.id, {
-      content: input.content, options: input.options, difficulty: input.difficulty,
+      content: input.content, options: input.options, difficulty: input.difficulty, chapterId: input.chapterId,
     }) : this.api.createQuestion(input);
     request.pipe(finalize(() => this.saving.set(false))).subscribe({ next: ({ data }) => { this.questions.update((items) => this.editingQuestion() ? items.map((item) => item.id === data.id ? data : item) : [data, ...items]); this.questionDialog.set(false); }, error: (error: ApiErrorResponse) => this.dialogError.set(this.message(error)) });
   }
@@ -178,20 +157,23 @@ export class ClassroomsComponent {
   }
 
   closeDialog(): void { this.mainDialog.set(false); this.chapterDialog.set(false); }
-  setTab(tab: 'students' | 'chapters' | 'questions' | 'documents'): void { this.activeTab.set(tab); if (tab === 'questions') this.loadQuestions(); }
+  setTab(tab: 'students' | 'chapters' | 'questions' | 'documents' | 'exams' | 'statistics'): void { this.activeTab.set(tab); if (tab === 'questions') this.loadQuestions(); }
+  chapterLabel(id?: string | null): string { return this.chapters().find((chapter) => chapter.id === id)?.name ?? 'Chưa gán chương'; }
   inputValue(event: Event): string { return (event.target as HTMLInputElement).value; }
   initials(value: string): string { return value.split(' ').map((part) => part[0]).join('').slice(-2).toUpperCase(); }
 
   private mapError(error: ApiErrorResponse, action: 'join' | 'general'): string {
-    if (action === 'join' && error.error?.code === 'NOT_FOUND') return 'Không tìm thấy lớp học với mã này. Hãy kiểm tra lại mã tham gia.';
-    if (action === 'join' && error.error?.code === 'CONFLICT') return 'Bạn đã tham gia lớp học này rồi.';
-    if (action === 'join' && error.error?.code === 'FORBIDDEN') return 'Tài khoản của bạn không hoạt động nên không thể tham gia lớp.';
+    const code = apiErrorCode(error);
+    if (action === 'join' && code === 'NOT_FOUND') return 'Không tìm thấy lớp học với mã này. Hãy kiểm tra lại mã tham gia.';
+    if (action === 'join' && code === 'CONFLICT') return 'Bạn đã tham gia lớp học này rồi.';
+    if (action === 'join' && code === 'FORBIDDEN') return 'Tài khoản của bạn không hoạt động nên không thể tham gia lớp.';
     const messages: Record<string, string> = {
       FORBIDDEN: 'Bạn không có quyền thực hiện thao tác này.',
       NOT_FOUND: 'Không tìm thấy lớp học.',
+      CONFLICT: 'Câu hỏi đang nằm trong đề thi nên không thể sửa hoặc xóa.',
       UNPROCESSABLE_ENTITY: 'Thông tin chưa hợp lệ. Vui lòng kiểm tra lại.',
     };
-    return messages[error.error?.code ?? ''] ?? 'Không thể kết nối đến máy chủ. Vui lòng thử lại.';
+    return messages[code] ?? 'Không thể kết nối đến máy chủ. Vui lòng thử lại.';
   }
 
   private message(error: ApiErrorResponse): string { return this.mapError(error, 'general'); }
