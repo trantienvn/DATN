@@ -52,7 +52,7 @@
         @if (msg.role !== 'TOOL') {
           <div class="msg" [class.user]="msg.role === 'USER'" [class.assistant]="msg.role === 'ASSISTANT'">
             <div class="msg-role">{{ msg.role === 'USER' ? 'Bạn' : 'Trợ lý AI' }}</div>
-            <div class="msg-body">{{ msg.content }}</div>
+            <markdown class="msg-body" [data]="msg.content"></markdown>
           </div>
         }
       }

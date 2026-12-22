@@ -1,6 +1,7 @@
 import { DatePipe } from '@angular/common';
 import { Check, Info, LoaderCircle, LucideAngularModule, X } from 'lucide-angular';
 import { Component, inject, OnInit, signal } from '@angular/core';
+import { MarkdownComponent } from 'ngx-markdown';
 import {
   AiAssistantService,
   type AgentMessage,
@@ -33,7 +34,7 @@ const TOOL_LABELS: Record<string, string> = {
 @Component({
   selector: 'app-ai-assistant',
   standalone: true,
-  imports: [DatePipe, LucideAngularModule],
+  imports: [DatePipe, LucideAngularModule, MarkdownComponent],
   templateUrl: './ai-assistant.component.html',
   styleUrl: './ai-assistant.component.css',
 })
