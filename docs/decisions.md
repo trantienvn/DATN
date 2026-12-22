@@ -68,7 +68,7 @@
 
 **Why:** Keeping the sidebar and topbar in the parent route shell preserves navigation state and avoids duplicating header/logout chrome across feature pages. Driving topbar breadcrumbs from route `data['breadcrumb']` and sidebar items from the current role prevents broken links (e.g., `/admin/classrooms` is omitted until an admin classrooms route exists).
 
-**Decision:** Manage sidebar visibility with separate desktop (`desktopNavOpen`, persisted in `localStorage` under `aoe.navOpen` guarded by `isPlatformBrowser`) and mobile (`mobileNavOpen`, off-canvas drawer below `850px` with backdrop, `Escape` key, and auto-close on navigation) signals.
+**Decision:** Manage sidebar visibility with separate desktop (`desktopNavOpen`, persisted in `localStorage` under `icourses.navOpen` guarded by `isPlatformBrowser`) and mobile (`mobileNavOpen`, off-canvas drawer below `850px` with backdrop, `Escape` key, and auto-close on navigation) signals.
 
 **Why:** Desktop users benefit from collapsing the sidebar to reclaim horizontal space and keeping that preference across reloads, while mobile users need an overlay drawer that starts closed so it does not obstruct content or trap focus when resizing across the `850px` breakpoint.
 

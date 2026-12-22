@@ -13,7 +13,7 @@ FROM workspace AS build
 RUN pnpm install --frozen-lockfile && pnpm db:generate
 COPY packages/validation packages/validation
 COPY apps/api apps/api
-RUN pnpm --filter @aoe/validation build && pnpm --filter @aoe/api build
+RUN pnpm --filter @icourses/validation build && pnpm --filter @icourses/api build
 
 FROM workspace AS production
 RUN pnpm install --prod --frozen-lockfile

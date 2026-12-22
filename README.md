@@ -22,7 +22,7 @@ Install Git, recent Node 22 LTS (22.13+), pnpm 9.15.0 (`npm install -g pnpm@9.15
 cp .env.example .env
 docker compose up -d --wait
 pnpm install --frozen-lockfile
-pnpm --filter @aoe/validation build
+pnpm --filter @icourses/validation build
 pnpm db:migrate
 pnpm db:seed
 pnpm dev
@@ -30,7 +30,7 @@ pnpm dev
 
 Open [Angular](http://localhost:4200), [API health](http://localhost:3000/health) or [Swagger UI](http://localhost:3000/api/docs). Development Compose runs only PostgreSQL on loopback. Installation generates Prisma Client. Rebuild the shared validation package after editing it. For AI chat set `LLM_API_KEY` and the model and endpoint in `.env`, then restart the API. No key is needed for other local features or tests.
 
-Development only: `admin@aoe.local` / `Admin123!`, `teacher@aoe.local` / `Teacher123!`, `student1@aoe.local` through `student3@aoe.local` / `Student123!`. Class code: `DEMK2ABC`. Never run this seed on production: it resets passwords.
+Development only: `admin@icourses.local` / `Admin123!`, `teacher@icourses.local` / `Teacher123!`, `student1@icourses.local` through `student3@icourses.local` / `Student123!`. Class code: `DEMK2ABC`. Never run this seed on production: it resets passwords.
 
 - `pnpm db:seed:demo --confirm-demo` adds a separate [defense dataset and accounts](docs/operations/deploy.md#demo). Omit this on real systems.
 - `pnpm test` runs API tests against a migrated **development** database with the development seed. Tests write data. `pnpm lint` type-checks the workspace and lints the API. `pnpm build` produces production builds; Angular then expects same-origin `/api/v1`.

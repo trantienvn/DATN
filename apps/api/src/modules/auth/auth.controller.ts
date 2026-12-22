@@ -1,5 +1,5 @@
 import type { Request, Response, NextFunction } from 'express';
-import type { ChangePasswordBody, LoginBody } from '@aoe/validation';
+import type { ChangePasswordBody, LoginBody } from '@icourses/validation';
 import { AppError } from '../../lib/errors.js';
 import { authService } from './auth.service.js';
 

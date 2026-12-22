@@ -1,5 +1,5 @@
 import type { NextFunction, Request, Response } from 'express';
-import type { Role } from '@aoe/validation';
+import type { Role } from '@icourses/validation';
 import { AppError } from '../lib/errors.js';
 
 export function requireRole(...roles: Role[]) {

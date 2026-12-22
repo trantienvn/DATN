@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { validateQuestionOptions } from '@aoe/validation';
+import { validateQuestionOptions } from '@icourses/validation';
 
 describe('validateQuestionOptions', () => {
   const options = [{ content: 'A', isCorrect: true }, { content: 'B', isCorrect: false }];

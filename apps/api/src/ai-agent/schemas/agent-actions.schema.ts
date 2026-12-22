@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { validateQuestionOptions } from '@aoe/validation';
+import { validateQuestionOptions } from '@icourses/validation';
 
 const QuestionTypeEnum = z.enum(['SINGLE_CHOICE', 'MULTIPLE_CHOICE', 'TRUE_FALSE']);
 const QuestionDifficultyEnum = z.enum(['EASY', 'MEDIUM', 'HARD']);

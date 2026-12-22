@@ -43,7 +43,7 @@ Máy kiểm chứng: Windows 11, Node 22.23.4, pnpm 9.15.0. Docker 29.8.2, Compo
 
 Trạng thái CI lấy từ API công khai của GitHub; log chi tiết cần đăng nhập nên chưa đọc được.
 
-**Lưu ý cho máy của bạn:** container `aoe-postgres` đang chạy nhưng DB `aoe_dev` còn trống, chưa có bảng nào. Trước khi chạy `pnpm dev` cần:
+**Lưu ý cho máy của bạn:** container `icourses-postgres` đang chạy nhưng DB `icourses_dev` còn trống, chưa có bảng nào. Trước khi chạy `pnpm dev` cần:
 
 ```powershell
 pnpm db:migrate; pnpm db:seed

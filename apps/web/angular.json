@@ -3,7 +3,7 @@
   "version": 1,
   "newProjectRoot": "projects",
   "projects": {
-    "aoe-web": {
+    "icourses-web": {
       "projectType": "application",
       "root": "",
       "sourceRoot": "src",
@@ -45,8 +45,8 @@
         "serve": {
           "builder": "@angular/build:dev-server",
           "configurations": {
-            "production": { "buildTarget": "aoe-web:build:production" },
-            "development": { "buildTarget": "aoe-web:build:development" }
+            "production": { "buildTarget": "icourses-web:build:production" },
+            "development": { "buildTarget": "icourses-web:build:development" }
           },
           "defaultConfiguration": "development"
         }

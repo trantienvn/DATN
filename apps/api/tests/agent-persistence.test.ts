@@ -10,7 +10,7 @@ vi.mock('../src/ai-agent/llm/vercel-llm-client.js', () => ({
 const { createApp } = await import('../src/app/create-app.js');
 
 const app = createApp();
-const email = `agent.persist.${Date.now()}@aoe.local`;
+const email = `agent.persist.${Date.now()}@icourses.local`;
 let token = '', teacherId = '', classroomId = '', documentId = '', questionId = '';
 
 async function send(content: string) {

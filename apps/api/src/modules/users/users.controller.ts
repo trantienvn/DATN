@@ -1,5 +1,5 @@
 import type { Request, Response, NextFunction } from 'express';
-import type { CreateUserBody, UpdateUserBody } from '@aoe/validation';
+import type { CreateUserBody, UpdateUserBody } from '@icourses/validation';
 import { usersService } from './users.service.js';
 
 export class UsersController {

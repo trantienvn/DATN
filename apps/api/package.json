@@ -1,5 +1,5 @@
 {
-  "name": "@aoe/api",
+  "name": "@icourses/api",
   "version": "0.0.1",
   "private": true,
   "type": "module",
@@ -7,13 +7,13 @@
     "dev": "tsx watch src/index.ts",
     "build": "tsc -p tsconfig.json",
     "start": "node dist/index.js",
-    "lint": "pnpm --filter @aoe/validation build && eslint src tests && tsc -p tsconfig.json --noEmit",
+    "lint": "pnpm --filter @icourses/validation build && eslint src tests && tsc -p tsconfig.json --noEmit",
     "test": "vitest run",
     "agent:demo": "tsx src/ai-agent/cli/demo.ts"
   },
   "dependencies": {
     "@ai-sdk/openai": "^4.0.133",
-    "@aoe/validation": "workspace:*",
+    "@icourses/validation": "workspace:*",
     "@asteasolutions/zod-to-openapi": "^7.3.0",
     "@prisma/client": "^6.19.0",
     "ai": "^7.1.4",

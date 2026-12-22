@@ -6,7 +6,7 @@ import { hashPassword } from '../src/lib/password.js';
 
 const app = createApp();
 const stamp = Date.now();
-const accounts = { teacher: ['teacher@aoe.local', 'Teacher123!'], other: ['teacher.two@aoe.local', 'Teacher123!'], student: ['student1@aoe.local', 'Student123!'], outsider: ['student2@aoe.local', 'Student123!'] } as const;
+const accounts = { teacher: ['teacher@icourses.local', 'Teacher123!'], other: ['teacher.two@icourses.local', 'Teacher123!'], student: ['student1@icourses.local', 'Student123!'], outsider: ['student2@icourses.local', 'Student123!'] } as const;
 
 async function login(email: string, password: string) {
   const response = await request(app).post('/api/v1/auth/login').send({ email, password });
@@ -30,7 +30,7 @@ describe('exams and assignments', () => {
 
   beforeAll(async () => {
     const passwordHash = await hashPassword('Teacher123!');
-    await prisma.user.upsert({ where: { email: 'teacher.two@aoe.local' }, update: { passwordHash, role: 'TEACHER', isActive: true }, create: { email: 'teacher.two@aoe.local', passwordHash, role: 'TEACHER', fullName: 'Other Teacher' } });
+    await prisma.user.upsert({ where: { email: 'teacher.two@icourses.local' }, update: { passwordHash, role: 'TEACHER', isActive: true }, create: { email: 'teacher.two@icourses.local', passwordHash, role: 'TEACHER', fullName: 'Other Teacher' } });
     for (const [name, [email, password]] of Object.entries(accounts)) tokens[name] = await login(email, password);
     owned = await classroom(tokens.teacher, `Exam class ${stamp}`);
     otherClass = await classroom(tokens.other, `Other exam class ${stamp}`);

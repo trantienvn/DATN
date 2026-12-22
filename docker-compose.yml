@@ -1,21 +1,21 @@
 services:
   postgres:
     image: postgres:16-alpine
-    container_name: aoe-postgres
+    container_name: icourses-postgres
     restart: unless-stopped
     ports:
       - '127.0.0.1:5432:5432'
     environment:
-      POSTGRES_USER: aoe
-      POSTGRES_PASSWORD: aoe
-      POSTGRES_DB: aoe_dev
+      POSTGRES_USER: icourses
+      POSTGRES_PASSWORD: icourses
+      POSTGRES_DB: icourses_dev
     volumes:
-      - aoe_pgdata:/var/lib/postgresql/data
+      - icourses_pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ['CMD-SHELL', 'pg_isready -U aoe -d aoe_dev']
+      test: ['CMD-SHELL', 'pg_isready -U icourses -d icourses_dev']
       interval: 5s
       timeout: 5s
       retries: 10
 
 volumes:
-  aoe_pgdata:
+  icourses_pgdata:

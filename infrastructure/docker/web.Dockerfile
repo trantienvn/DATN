@@ -3,10 +3,10 @@ WORKDIR /srv
 RUN npm install -g pnpm@9.15.0
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml tsconfig.base.json ./
 COPY apps/web/package.json apps/web/
-RUN pnpm --filter @aoe/web install --ignore-scripts --frozen-lockfile
+RUN pnpm --filter @icourses/web install --ignore-scripts --frozen-lockfile
 COPY apps/web apps/web
-RUN pnpm --filter @aoe/web build
+RUN pnpm --filter @icourses/web build
 
 FROM nginx:1.30-alpine
 COPY infrastructure/nginx/web.conf /etc/nginx/conf.d/default.conf
-COPY --from=build /srv/apps/web/dist/aoe-web/browser/ /usr/share/nginx/html/
+COPY --from=build /srv/apps/web/dist/icourses-web/browser/ /usr/share/nginx/html/

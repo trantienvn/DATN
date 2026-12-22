@@ -45,7 +45,7 @@ importers:
       '@ai-sdk/openai':
         specifier: ^4.0.133
         version: 4.0.133(zod@3.25.76)
-      '@aoe/validation':
+      '@icourses/validation':
         specifier: workspace:*
         version: link:../../packages/validation
       '@asteasolutions/zod-to-openapi':
@@ -2950,7 +2950,7 @@ packages:
     hasBin: true
 
   json-parse-even-better-errors@5.0.0:
-    resolution: {integrity: sha512-ZF1nxZ28VhQouRWhUcVlUIN3qwSgPuswK05s/HIaoetAoE/9tngVmCHjSxmSQPav1nd+lPtTL0YZ/2AFdR/iYQ==}
+    resolution: {integrity: sha512-ZF1nxZ28VhQouRWhUcVlUIN3qwSgPuswK05s/HIicoursestAoE/9tngVmCHjSxmSQPav1nd+lPtTL0YZ/2AFdR/iYQ==}
     engines: {node: ^20.17.0 || >=22.9.0}
 
   json-schema-traverse@0.4.1:

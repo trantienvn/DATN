@@ -1,4 +1,4 @@
-name: aoe-prod
+name: icourses-prod
 
 x-runtime: &runtime
   restart: unless-stopped
@@ -13,8 +13,8 @@ services:
     <<: *runtime
     image: postgres:16-alpine
     environment:
-      POSTGRES_DB: aoe
-      POSTGRES_USER: aoe
+      POSTGRES_DB: icourses
+      POSTGRES_USER: icourses
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env.prod}
     volumes:
       - pgdata:/var/lib/postgresql/data

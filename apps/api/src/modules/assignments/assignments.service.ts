@@ -1,4 +1,4 @@
-import type { Role } from '@aoe/validation';
+import type { Role } from '@icourses/validation';
 import { AppError } from '../../lib/errors.js';
 import { classroomsRepository } from '../classrooms/classrooms.repository.js';
 import { examsRepository } from '../exams/exams.repository.js';

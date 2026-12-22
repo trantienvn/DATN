@@ -27,6 +27,6 @@ if ! sudo test -s "/etc/letsencrypt/live/$domain/fullchain.pem"; then
 fi
 "${dc[@]}" up -d --wait
 "${dc[@]}" exec -T proxy nginx -t
-sudo install -D -m 755 scripts/reload-cert.sh /etc/letsencrypt/renewal-hooks/deploy/aoe-reload
+sudo install -D -m 755 scripts/reload-cert.sh /etc/letsencrypt/renewal-hooks/deploy/icourses-reload
 sudo systemctl enable --now certbot.timer
 curl --retry 5 --retry-connrefused -fsS "https://$domain/health"

@@ -6,7 +6,7 @@ import { map, Observable, tap } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import type { ApiResponse, LoginResponse, PublicUser, UserRole } from './auth.models';
 
-const TOKEN_KEY = 'aoe.accessToken';
+const TOKEN_KEY = 'icourses.accessToken';
 
 @Injectable({ providedIn: 'root' })
 export class SessionService {

@@ -1,4 +1,4 @@
-import type { Role } from '@aoe/validation';
+import type { Role } from '@icourses/validation';
 
 declare global {
   namespace Express {

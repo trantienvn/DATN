@@ -7,10 +7,10 @@ fi
 archive=$(realpath -- "$1")
 cd "$(dirname "$0")/.."
 db=(docker compose --env-file .env.prod -f docker-compose.prod.yml exec -T db)
-count=$("${db[@]}" psql -XAt -U aoe -d "$2" -c "SELECT count(*) FROM pg_tables WHERE schemaname NOT IN ('pg_catalog','information_schema')")
+count=$("${db[@]}" psql -XAt -U icourses -d "$2" -c "SELECT count(*) FROM pg_tables WHERE schemaname NOT IN ('pg_catalog','information_schema')")
 if [[ $count != 0 ]]; then
   echo 'Refusing to overwrite a non-empty database.' >&2
   exit 1
 fi
-"${db[@]}" pg_restore -U aoe -d "$2" --no-owner --no-acl --single-transaction --exit-on-error < "$archive"
+"${db[@]}" pg_restore -U icourses -d "$2" --no-owner --no-acl --single-transaction --exit-on-error < "$archive"
 echo "Restored $2"

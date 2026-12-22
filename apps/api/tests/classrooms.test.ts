@@ -7,9 +7,9 @@ import { prisma } from '../src/lib/prisma.js';
 const app = createApp();
 const testClassroomName = `Classroom integration ${Date.now()}`;
 const accounts = {
-  teacher: { email: 'teacher@aoe.local', password: 'Teacher123!' },
-  student: { email: 'student1@aoe.local', password: 'Student123!' },
-  otherStudent: { email: 'student2@aoe.local', password: 'Student123!' },
+  teacher: { email: 'teacher@icourses.local', password: 'Teacher123!' },
+  student: { email: 'student1@icourses.local', password: 'Student123!' },
+  otherStudent: { email: 'student2@icourses.local', password: 'Student123!' },
 };
 
 async function login(email: string, password: string) {
@@ -28,14 +28,14 @@ async function createTeacher(email: string) {
 }
 
 beforeAll(async () => {
-  await createTeacher('teacher.two@aoe.local');
+  await createTeacher('teacher.two@icourses.local');
   await prisma.classroom.deleteMany({ where: { name: testClassroomName } });
 });
 
 afterAll(async () => {
   await prisma.classroom.deleteMany({ where: { name: testClassroomName } });
-  await prisma.classroom.deleteMany({ where: { teacher: { email: 'teacher.two@aoe.local' } } });
-  await prisma.user.deleteMany({ where: { email: 'teacher.two@aoe.local' } });
+  await prisma.classroom.deleteMany({ where: { teacher: { email: 'teacher.two@icourses.local' } } });
+  await prisma.user.deleteMany({ where: { email: 'teacher.two@icourses.local' } });
   await prisma.$disconnect();
 });
 
@@ -49,7 +49,7 @@ describe('classrooms and enrollments', () => {
 
   beforeAll(async () => {
     teacherToken = await login(accounts.teacher.email, accounts.teacher.password);
-    otherTeacherToken = await login('teacher.two@aoe.local', 'Teacher123!');
+    otherTeacherToken = await login('teacher.two@icourses.local', 'Teacher123!');
     studentToken = await login(accounts.student.email, accounts.student.password);
     otherStudentToken = await login(accounts.otherStudent.email, accounts.otherStudent.password);
   });
@@ -99,7 +99,7 @@ describe('classrooms and enrollments', () => {
   });
 
   it('rejects inactive students from joining', async () => {
-    const inactiveEmail = 'inactive.join@aoe.local';
+    const inactiveEmail = 'inactive.join@icourses.local';
     const passwordHash = await hashPassword('Student123!');
     await prisma.user.upsert({
       where: { email: inactiveEmail },

@@ -5,11 +5,11 @@ import argon2 from 'argon2';
  * Dev seed (idempotent).
  *
  * Passwords (all roles):
- * - admin@aoe.local / Admin123!
- * - teacher@aoe.local / Teacher123!
- * - student1@aoe.local / Student123!
- * - student2@aoe.local / Student123!
- * - student3@aoe.local / Student123!
+ * - admin@icourses.local / Admin123!
+ * - teacher@icourses.local / Teacher123!
+ * - student1@icourses.local / Student123!
+ * - student2@icourses.local / Student123!
+ * - student3@icourses.local / Student123!
  */
 
 const prisma = new PrismaClient();
@@ -42,33 +42,33 @@ async function upsertUser(input: {
 
 async function main() {
   const admin = await upsertUser({
-    email: 'admin@aoe.local',
+    email: 'admin@icourses.local',
     fullName: 'System Admin',
     role: 'ADMIN',
     password: 'Admin123!',
   });
 
   const teacher = await upsertUser({
-    email: 'teacher@aoe.local',
+    email: 'teacher@icourses.local',
     fullName: 'Demo Teacher',
     role: 'TEACHER',
     password: 'Teacher123!',
   });
 
   const student1 = await upsertUser({
-    email: 'student1@aoe.local',
+    email: 'student1@icourses.local',
     fullName: 'Student One',
     role: 'STUDENT',
     password: 'Student123!',
   });
   const student2 = await upsertUser({
-    email: 'student2@aoe.local',
+    email: 'student2@icourses.local',
     fullName: 'Student Two',
     role: 'STUDENT',
     password: 'Student123!',
   });
   const student3 = await upsertUser({
-    email: 'student3@aoe.local',
+    email: 'student3@icourses.local',
     fullName: 'Student Three',
     role: 'STUDENT',
     password: 'Student123!',

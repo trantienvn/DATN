@@ -18,7 +18,7 @@ sudo ufw allow 80/tcp
 sudo ufw allow 443/tcp
 sudo ufw enable
 sudo ufw status verbose
-sudoedit /etc/ssh/sshd_config.d/00-aoe.conf
+sudoedit /etc/ssh/sshd_config.d/00-icourses.conf
 ```
 
 Set the following and run `sudo sshd -t && sudo systemctl reload ssh`. Verify effective settings with `sudo sshd -T | grep -E 'permitrootlogin|passwordauthentication|kbdinteractiveauthentication|pubkeyauthentication'` and reconnect before closing the original session.
@@ -35,9 +35,9 @@ Install [Docker Engine and Compose plugin](https://docs.docker.com/engine/instal
 ## 2. Configure and launch
 
 ```bash
-sudo install -d -o "$USER" -g "$(id -gn)" /opt/aoe
-git clone YOUR_REPOSITORY_URL /opt/aoe
-cd /opt/aoe
+sudo install -d -o "$USER" -g "$(id -gn)" /opt/icourses
+git clone YOUR_REPOSITORY_URL /opt/icourses
+cd /opt/icourses
 umask 077
 cp .env.example .env.prod
 chmod 600 .env.prod
@@ -52,7 +52,7 @@ Never commit `.env.prod`, copy it into images, print rendered Compose configurat
 | --- | --- |
 | `DOMAIN` | Public hostname only, e.g. `exam.example.org` |
 | `POSTGRES_PASSWORD` | First random hex value. Only initializes a fresh volume. |
-| `DATABASE_URL` | `postgresql://aoe:HEX_PASSWORD@db:5432/aoe?schema=public` using that same first value |
+| `DATABASE_URL` | `postgresql://icourses:HEX_PASSWORD@db:5432/icourses?schema=public` using that same first value |
 | `JWT_SECRET`, `JWT_EXPIRES_IN` | Second random value and e.g. `8h` or `30m`. Rotation invalidates existing tokens. |
 | `CORS_ORIGIN` | `https://exam.example.org` with your real hostname and no trailing slash |
 | `LLM_PROVIDER`, `LLM_MODEL`, `LLM_API_KEY` | `openai`, model ID such as `gpt-4o-mini`, real private key. Use single quotes for literal `$` in Compose values. |
@@ -61,7 +61,7 @@ Never commit `.env.prod`, copy it into images, print rendered Compose configurat
 | `LOGIN_RATE_LIMIT_PER_MINUTE`, `AGENT_RATE_LIMIT_PER_MINUTE`, `AUTOSAVE_RATE_LIMIT_PER_MINUTE` | Defaults 10/IP, 20/teacher, 60/submission. Keep autosave at least 60. Nginx additionally limits login to 10/min/IP with burst 5; plan for shared campus IPs. |
 | `NODE_ENV`, `PORT` | Forced to `production`, `3000` by Compose. |
 
-Substitute a real domain and contact email. Define `dc` again in each new shell from `/opt/aoe`.
+Substitute a real domain and contact email. Define `dc` again in each new shell from `/opt/icourses`.
 
 ```bash
 domain=exam.example.org
@@ -75,7 +75,7 @@ sudo certbot renew --dry-run
 systemctl list-timers certbot.timer
 ```
 
-The script builds images, starts private services, checks secrets **before** `prisma migrate deploy`, waits for API health and runs temporary challenge-only Nginx via the proxy service. Host Certbot issues the first certificate using webroot. The normal proxy then serves that webroot, redirects other HTTP requests (308) and terminates HTTPS. Certbot's timer renews automatically. The installed deploy hook tests and reloads the `aoe-prod` proxy after renewal. Keep port 80 open. Check the browser certificate, SPA refresh and that ports 5432 and 3000 are not published. Do not run a second host Nginx.
+The script builds images, starts private services, checks secrets **before** `prisma migrate deploy`, waits for API health and runs temporary challenge-only Nginx via the proxy service. Host Certbot issues the first certificate using webroot. The normal proxy then serves that webroot, redirects other HTTP requests (308) and terminates HTTPS. Certbot's timer renews automatically. The installed deploy hook tests and reloads the `icourses-prod` proxy after renewal. Keep port 80 open. Check the browser certificate, SPA refresh and that ports 5432 and 3000 are not published. Do not run a second host Nginx.
 
 ## 3. Accounts and verification
 
@@ -127,7 +127,7 @@ Smoke creates a timestamped classroom and chat session, sends a billable prompt 
 Run `bash scripts/backup.sh` and verify the output. Add this to the operator's `crontab -e` for 02:15 host time. Check cron errors and Docker access. The script writes a private custom-format dump atomically and prunes only dated dumps after success. Keep seven locally and copy encrypted backups off-host.
 
 ```cron
-15 2 * * * cd /opt/aoe && /bin/bash scripts/backup.sh
+15 2 * * * cd /opt/icourses && /bin/bash scripts/backup.sh
 ```
 
 `pg_dump` includes metadata and extracted text, **not uploaded files**. Save the storage volume alongside each dump, especially before upgrades. For a consistent pair pause writes outside active exams:
@@ -145,32 +145,32 @@ Retain and rotate matching file archives separately. Back up `.env.prod` indepen
 Restore a trusted dump to a **new empty database** first. The script refuses populated targets and uses a single transaction. Replace the example filename:
 
 ```bash
-dump=backups/aoe-YYYYMMDDTHHMMSSZ.dump
-dc exec -T db createdb -U aoe restore_check
+dump=backups/icourses-YYYYMMDDTHHMMSSZ.dump
+dc exec -T db createdb -U icourses restore_check
 bash scripts/restore.sh "$dump" restore_check
-dc exec -T db psql -U aoe -d restore_check -c 'SELECT count(*), avg(score) FROM "Submission" WHERE status = $$GRADED$$;'
+dc exec -T db psql -U icourses -d restore_check -c 'SELECT count(*), avg(score) FROM "Submission" WHERE status = $$GRADED$$;'
 ```
 
 For actual recovery, save a safety copy, stop traffic and ensure no other clients are connected. Preserve the old database and promote the verified copy, choosing unused names. Restore the matching storage archive into an empty volume on a replacement host, or after saving the existing files on the original host. Use the application revision matching the snapshot.
 
 ```bash
 dc stop proxy api
-dc exec -T db psql -U aoe -d postgres -v ON_ERROR_STOP=1 \
-  -c 'ALTER DATABASE aoe RENAME TO aoe_before_recovery' \
-  -c 'ALTER DATABASE restore_check RENAME TO aoe'
+dc exec -T db psql -U icourses -d postgres -v ON_ERROR_STOP=1 \
+  -c 'ALTER DATABASE icourses RENAME TO icourses_before_recovery' \
+  -c 'ALTER DATABASE restore_check RENAME TO icourses'
 dc run --rm --no-deps -T --entrypoint tar api -C /srv/storage -xzf - < "$dump.storage.tgz"
 dc up -d --wait
 bash scripts/smoke.sh "https://$domain"
 ```
 
-**Restore drill, 2026-12-12:** Docker Desktop Linux, isolated Compose project `aoe-check`, PostgreSQL 16.16. Applied initial migration, ran demo seed twice, dumped `aoe-20261212T003631Z.dump` with `backup.sh`, created empty `restore_check` and ran `restore.sh`. SQL verified 1 teacher, 10 students, 16 single-choice, 17 multiple-choice and 17 true/false approved questions, 1 document, 10 graded submissions (mean 6.4) and 100 answers. PASS. A separate `down`/`up` check retained 50 questions and the 419-byte document. Local TLS used a test certificate and simulated provider: first delta 0.042 s, completion 1.249 s. Upload 10,485,760 bytes returned 201; one byte larger returned 422. Public DNS, Let's Encrypt and live model latency still require verification on the target VPS.
+**Restore drill, 2026-12-12:** Docker Desktop Linux, isolated Compose project `icourses-check`, PostgreSQL 16.16. Applied initial migration, ran demo seed twice, dumped `icourses-20261212T003631Z.dump` with `backup.sh`, created empty `restore_check` and ran `restore.sh`. SQL verified 1 teacher, 10 students, 16 single-choice, 17 multiple-choice and 17 true/false approved questions, 1 document, 10 graded submissions (mean 6.4) and 100 answers. PASS. A separate `down`/`up` check retained 50 questions and the 419-byte document. Local TLS used a test certificate and simulated provider: first delta 0.042 s, completion 1.249 s. Upload 10,485,760 bytes returned 201; one byte larger returned 422. Public DNS, Let's Encrypt and live model latency still require verification on the target VPS.
 
 ## 5. Update and rollback
 
 Schedule downtime outside exams, save a database/storage pair and record the current revision and environment. Review migrations and free disk space. Set smoke credentials as above for a non-demo instance.
 
 ```bash
-cd /opt/aoe
+cd /opt/icourses
 git rev-parse HEAD
 git pull --ff-only
 dc build --pull
@@ -183,7 +183,7 @@ The API entrypoint deploys migrations before startup; no `migrate dev`, reset or
 
 ## Troubleshooting
 
-- **Certificate:** check DNS including stale AAAA, firewall, port 80, `sudo certbot certificates` and `/var/log/letsencrypt/letsencrypt.log`. Resolve the cause before retrying. Test `sudo certbot renew --dry-run` and `sudo /etc/letsencrypt/renewal-hooks/deploy/aoe-reload`.
+- **Certificate:** check DNS including stale AAAA, firewall, port 80, `sudo certbot certificates` and `/var/log/letsencrypt/letsencrypt.log`. Resolve the cause before retrying. Test `sudo certbot renew --dry-run` and `sudo /etc/letsencrypt/renewal-hooks/deploy/icourses-reload`.
 - **Chat arrives all at once:** inspect the message POST in browser network tools. `dc exec -T proxy nginx -T` must show HTTP/1.1, cleared `Connection`, buffering/cache and gzip off, and a 30-minute read timeout. Bypass CDN buffering and check provider streaming. Response headers alone are not an event.
 - **Migration failure:** inspect `dc ps`, `dc logs --tail=100 db api`, database host `db`, credentials and disk. Stop the restart loop with `dc stop api`. Run `dc run --rm --no-deps --entrypoint /srv/node_modules/.bin/prisma api migrate status --schema /srv/database/schema.prisma`. Back up before repair. Resolve failed migrations only after reconciling the actual schema with migration SQL. Never delete a volume to clear an error. Changing `POSTGRES_PASSWORD` alone does not rotate an existing password.
 - **LLM errors:** verify model, endpoint, API root, outbound HTTPS, key permissions and quota. Check API status logs (401/403 credentials, 429 quota); never print keys or tokens. Recreate `api` after editing the env file.

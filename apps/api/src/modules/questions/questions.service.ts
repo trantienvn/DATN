@@ -1,5 +1,5 @@
 import { Prisma, type QuestionType } from '@prisma/client';
-import { validateQuestionOptions } from '@aoe/validation';
+import { validateQuestionOptions } from '@icourses/validation';
 import { AppError } from '../../lib/errors.js';
 import { classroomsRepository } from '../classrooms/classrooms.repository.js';
 import { questionsRepository, type QuestionsRepository } from './questions.repository.js';

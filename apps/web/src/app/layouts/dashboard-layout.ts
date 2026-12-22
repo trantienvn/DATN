@@ -6,7 +6,7 @@ import { filter } from 'rxjs';
 import { Bot, ClipboardCheck, GraduationCap, LayoutDashboard, LogOut, LucideAngularModule, Users, X, type LucideIconData } from 'lucide-angular';
 import { SessionService } from '../core/auth/session.service';
 
-const NAV_STORAGE_KEY = 'aoe.navOpen';
+const NAV_STORAGE_KEY = 'icourses.navOpen';
 const MOBILE_MEDIA_QUERY = '(max-width: 850px)';
 
 interface NavItem {

@@ -1,5 +1,5 @@
 import jwt from 'jsonwebtoken';
-import type { Role } from '@aoe/validation';
+import type { Role } from '@icourses/validation';
 import { env } from '../config/env.js';
 import { AppError } from './errors.js';
 
