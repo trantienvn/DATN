@@ -18,7 +18,7 @@ export class VercelLlmClient implements LlmClient {
       throw new Error(`Unsupported LLM_PROVIDER: ${config.provider}. Prototype supports openai.`);
     }
     const provider = createOpenAI({ apiKey: config.apiKey, baseURL: config.baseUrl });
-    this.model = (config.endpoint === 'chat' ? provider.chat : provider.responses)(config.model);
+    this.model = config.endpoint === 'chat' ? provider.chat(config.model) : provider.responses(config.model);
   }
 
   async chat(messages: ChatMessage[], tools: Record<string, LlmToolDefinition>, options: ChatOptions = {}): Promise<LlmChatResult> {
