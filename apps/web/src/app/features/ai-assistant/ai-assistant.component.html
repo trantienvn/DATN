@@ -47,12 +47,12 @@
       </div>
     }
 
-    <div class="messages-area">
+    <div class="messages-area" #messagesArea>
       @for (msg of messages(); track msg.id) {
         @if (msg.role !== 'TOOL') {
           <div class="msg" [class.user]="msg.role === 'USER'" [class.assistant]="msg.role === 'ASSISTANT'">
             <div class="msg-role">{{ msg.role === 'USER' ? 'Bạn' : 'Trợ lý AI' }}</div>
-            <markdown class="msg-body" [data]="msg.content"></markdown>
+            <markdown class="msg-body" [data]="msg.content" (ready)="scrollToBottom()"></markdown>
           </div>
         }
       }
@@ -77,15 +77,34 @@
       @if (streamingText()) {
         <div class="msg assistant">
           <div class="msg-role">Trợ lý AI</div>
-          <div class="msg-body">{{ streamingText() }}</div>
+          <div class="msg-body plain">{{ streamingText() }}</div>
         </div>
       }
 
       @if (pendingConfirmation(); as conf) {
         <div class="card confirm-card">
           <h4>{{ conf.kind === 'exam' ? 'Xác nhận đề thi' : 'Xác nhận giao đề' }}</h4>
+          @if (conf.details; as info) {
+            <p>
+              <strong>{{ info.title }}</strong>
+              @if (info.classroom) { · Lớp {{ info.classroom }} }
+              · {{ info.questionCount }} câu
+              @if (info.durationMinutes) { · {{ info.durationMinutes }} phút }
+            </p>
+            @if (info.openAt) {
+              <p>Mở: <strong>{{ info.openAt | date:'HH:mm dd/MM/yyyy' }}</strong> · Đóng: <strong>{{ info.closeAt | date:'HH:mm dd/MM/yyyy' }}</strong></p>
+            }
+            @if (info.questions) {
+              <details>
+                <summary>Xem {{ info.questions.length }} câu hỏi</summary>
+                <ol>
+                  @for (question of info.questions; track $index) { <li>{{ question }}</li> }
+                </ol>
+              </details>
+            }
+          }
           @if (conf.kind === 'exam') {
-            <p>Mã đề: <strong>{{ conf.id }}</strong> · Số câu: {{ conf.summary['questionCount'] ?? '-' }}</p>
+            <p>Mã đề: {{ conf.id }}</p>
             <button
               class="btn-primary small"
               type="button"
@@ -95,7 +114,7 @@
               {{ conf.done ? 'Đã xác nhận đề' : conf.pending ? 'Đang xác nhận...' : 'Xác nhận đề' }}
             </button>
           } @else {
-            <p>Mã giao đề: <strong>{{ conf.id }}</strong></p>
+            <p>Mã giao đề: {{ conf.id }}</p>
             <button
               class="btn-primary small"
               type="button"

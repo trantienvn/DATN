@@ -1,6 +1,6 @@
 import { DatePipe } from '@angular/common';
 import { Check, Info, LoaderCircle, LucideAngularModule, X } from 'lucide-angular';
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { afterRenderEffect, Component, ElementRef, inject, OnInit, signal, viewChild } from '@angular/core';
 import { MarkdownComponent } from 'ngx-markdown';
 import {
   AiAssistantService,
@@ -21,6 +21,15 @@ interface PendingConfirmation {
   summary: Record<string, unknown>;
   pending: boolean;
   done: boolean;
+  details?: {
+    title: string;
+    classroom?: string;
+    questionCount: number;
+    durationMinutes?: number;
+    questions?: string[];
+    openAt?: string;
+    closeAt?: string;
+  };
 }
 
 const TOOL_LABELS: Record<string, string> = {
@@ -30,6 +39,18 @@ const TOOL_LABELS: Record<string, string> = {
   assign_exam: 'Đang giao đề',
   get_class_results: 'Đang lấy thống kê',
 };
+
+function parseConfirmable(content: string): { kind: 'exam' | 'assignment'; id: string; summary: Record<string, unknown> } | null {
+  try {
+    const note = JSON.parse(content) as { tool?: string; status?: string; summary?: Record<string, unknown> };
+    if (note.status !== 'SUCCESS' || !note.summary) return null;
+    const kind = note.tool === 'create_exam' ? 'exam' : note.tool === 'assign_exam' ? 'assignment' : null;
+    const id = kind && note.summary[kind === 'exam' ? 'examId' : 'assignmentId'];
+    return kind && typeof id === 'string' ? { kind, id, summary: note.summary } : null;
+  } catch {
+    return null;
+  }
+}
 
 @Component({
   selector: 'app-ai-assistant',
@@ -57,6 +78,24 @@ export class AiAssistantComponent implements OnInit {
   readonly toolSteps = signal<ToolStep[]>([]);
   readonly pendingConfirmation = signal<PendingConfirmation | null>(null);
   readonly errorMessage = signal('');
+
+  private readonly messagesArea = viewChild<ElementRef<HTMLElement>>('messagesArea');
+
+  constructor() {
+    afterRenderEffect(() => {
+      this.messages();
+      this.streamingText();
+      this.toolSteps();
+      this.pendingConfirmation();
+      this.errorMessage();
+      this.scrollToBottom();
+    });
+  }
+
+  scrollToBottom(): void {
+    const area = this.messagesArea()?.nativeElement;
+    if (area) area.scrollTop = area.scrollHeight;
+  }
 
   ngOnInit(): void {
     this.loadSessions();
@@ -87,8 +126,63 @@ export class AiAssistantComponent implements OnInit {
     this.errorMessage.set('');
     this.pendingConfirmation.set(null);
     this.toolSteps.set([]);
+    this.messages.set([]);
     this.api.listMessages(sessionId).subscribe({
-      next: ({ data }) => this.messages.set(data),
+      next: ({ data }) => {
+        if (this.selectedSessionId() !== sessionId) return;
+        this.messages.set(data);
+        this.restoreConfirmation(sessionId, data);
+      },
+    });
+  }
+
+  /** Dựng lại thẻ xác nhận còn chờ từ ghi chú công cụ đã lưu trong phiên. */
+  private restoreConfirmation(sessionId: string, messages: AgentMessage[], skip = 0): void {
+    const found = messages
+      .filter((message) => message.role === 'TOOL')
+      .reverse()
+      .map((message) => parseConfirmable(message.content))
+      .filter((item) => item !== null);
+    const next = found[skip];
+    if (!next) return;
+    this.loadDetails(sessionId, next.kind, next.id, next.summary, () => this.restoreConfirmation(sessionId, messages, skip + 1));
+  }
+
+  /** Lấy trạng thái và nội dung thật từ API; chỉ hiện thẻ khi đối tượng còn chờ xác nhận. */
+  private loadDetails(
+    sessionId: string,
+    kind: 'exam' | 'assignment',
+    id: string,
+    summary: Record<string, unknown>,
+    onNotPending?: () => void,
+  ): void {
+    const show = (details: NonNullable<PendingConfirmation['details']>, classroomId: string) => {
+      if (this.selectedSessionId() !== sessionId) return;
+      const current = this.pendingConfirmation();
+      if (current && current.id !== id) return;
+      this.pendingConfirmation.set({ kind, id, summary, pending: current?.pending ?? false, done: current?.done ?? false, details });
+      this.api.getClassroom(classroomId).subscribe({
+        next: ({ data }) => this.pendingConfirmation.update((c) => (c?.id === id && c.details ? { ...c, details: { ...c.details, classroom: data.name } } : c)),
+      });
+    };
+
+    if (kind === 'exam') {
+      this.api.getExam(id).subscribe({
+        next: ({ data }) => {
+          if (onNotPending && data.status !== 'PENDING_CONFIRM') return onNotPending();
+          show({ title: data.title, questionCount: data.questions.length, durationMinutes: data.durationMinutes, questions: data.questions.map((q) => q.content) }, data.classroomId);
+        },
+      });
+      return;
+    }
+    const classroomId = summary['classroomId'];
+    if (typeof classroomId !== 'string') return;
+    this.api.listAssignments(classroomId).subscribe({
+      next: ({ data }) => {
+        const found = data.find((item) => item.id === id);
+        if (!found || (onNotPending && found.status !== 'PENDING_CONFIRM')) return onNotPending?.();
+        show({ title: found.title, questionCount: found.questionCount, openAt: found.openAt, closeAt: found.closeAt }, classroomId);
+      },
     });
   }
 
@@ -182,6 +276,7 @@ export class AiAssistantComponent implements OnInit {
             pending: false,
             done: false,
           });
+          this.loadDetails(sessionId, ev.data.kind, ev.data.id, ev.data.summary);
         } else if (ev.event === 'error') {
           this.errorMessage.set(ev.data.message);
         } else if (ev.event === 'done') {

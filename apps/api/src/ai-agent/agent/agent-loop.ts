@@ -40,7 +40,7 @@ export class AgentLoop {
 
   async run({ userId, prompt, history = [], contextSnapshot, signal, onEvent }: AgentRunOptions): Promise<AgentRunResult> {
     const systemContent = contextSnapshot
-      ? `${AGENT_SYSTEM_PROMPT}\n\nNgữ cảnh hiện tại của giảng viên (chỉ ID và tên, không chứa dữ liệu sinh viên):\n${contextSnapshot}`
+      ? `${AGENT_SYSTEM_PROMPT}\n\nNgữ cảnh hiện tại của giảng viên (không chứa dữ liệu sinh viên):\n${contextSnapshot}`
       : AGENT_SYSTEM_PROMPT;
 
     const messages: ChatMessage[] = [
@@ -122,8 +122,9 @@ export class AgentLoop {
           content: { toolCallId: call.id, toolName: call.name, result },
         });
 
-        if (validationFailures >= MAX_VALIDATION_RETRIES) {
-          const limitMsg = 'Không thể tiếp tục vì tham số tool vẫn không hợp lệ sau 2 lần thử. Vui lòng kiểm tra lại yêu cầu.';
+        // Cho sửa tối đa MAX_VALIDATION_RETRIES lần, dừng ở lần sai tiếp theo.
+        if (validationFailures > MAX_VALIDATION_RETRIES) {
+          const limitMsg = 'Không thể tiếp tục vì tham số tool vẫn không hợp lệ sau 2 lần sửa. Vui lòng kiểm tra lại yêu cầu.';
           emitText(limitMsg);
           return {
             text,

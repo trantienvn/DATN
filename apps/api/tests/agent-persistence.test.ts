@@ -71,4 +71,22 @@ describe('agent persistence', () => {
     expect(await prisma.question.findFirst({ where: { classroomId, source: 'AI' }, select: { documentId: true, status: true, type: true } }))
       .toEqual({ documentId, status: 'DRAFT', type: 'TRUE_FALSE' });
   });
+
+  it('keeps Vietnamese file names on upload', async () => {
+    const response = await request(app)
+      .post(`/api/v1/classrooms/${classroomId}/documents`)
+      .set('Authorization', `Bearer ${token}`)
+      .attach('file', Buffer.from('Nội dung'), { filename: 'Bài học số 1.txt', contentType: 'text/plain' });
+    expect(response.status).toBe(201);
+    expect(response.body.data.fileName).toBe('Bài học số 1.txt');
+  });
+
+  it('gives the model the current time and the confirmed exams', async () => {
+    const exam = await prisma.exam.create({ data: { classroomId, createdById: teacherId, title: 'Đề đã xác nhận', durationMinutes: 15, status: 'CONFIRMED' } });
+    chat.mockReset().mockResolvedValueOnce({ text: 'Xong.' });
+    await send('Giao đề');
+    const system = String(chat.mock.calls[0]?.[0]?.[0]?.content);
+    expect(system).toMatch(/"currentTime": "[^"]+\+07:00"/);
+    expect(system).toContain(exam.id);
+  });
 });

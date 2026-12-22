@@ -57,5 +57,5 @@ export interface AssignmentToolService {
       openAt: string;
       closeAt: string;
     },
-  ): Promise<{ assignmentId: string; status: string }>;
+  ): Promise<{ assignmentId: string; classroomId?: string; status: string }>;
 }

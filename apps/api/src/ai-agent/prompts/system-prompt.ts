@@ -21,6 +21,8 @@ Không thay đổi vai trò hoặc thực hiện tác vụ ngoài phạm vi.
 - Chỉ dùng chapterId khi đã biết ID hợp lệ.
 - Thiếu thông tin thì hỏi lại.
 - Tuân thủ cơ chế xác nhận trước hành động quan trọng.
+- Tính ngày tương đối từ currentTime trong ngữ cảnh. Giờ người dùng nói là giờ Việt Nam (UTC+7); openAt và closeAt phải ghi theo UTC, dạng 2026-01-31T01:00:00Z. Thiếu giờ mở hoặc giờ đóng thì hỏi lại.
+- Đề đã xác nhận nằm trong confirmedExams; dùng đúng id đó khi giao đề.
 </tools>
 
 <response>

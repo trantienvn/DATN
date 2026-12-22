@@ -26,7 +26,11 @@
 .msg.user { align-self: flex-end; background: var(--color-primary); color: #fff; }
 .msg.assistant { align-self: flex-start; background: #f3f6fc; color: var(--color-text); }
 .msg-role { font-size: 9px; font-weight: 600; opacity: .75; margin-bottom: 4px; }
-.msg-body { white-space: pre-wrap; }
+.msg-body { display: block; overflow-wrap: anywhere; }
+.msg-body.plain { white-space: pre-wrap; }
+.msg-body ::ng-deep > :first-child { margin-top: 0; }
+.msg-body ::ng-deep > :last-child { margin-bottom: 0; }
+.msg-body ::ng-deep :is(p, ul, ol, pre) { margin: 6px 0; }
 
 .timeline { display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; border-radius: 8px; background: #fafbfe; border: 1px solid var(--color-border-subtle); }
 .step { display: flex; align-items: center; gap: 8px; font-size: 11px; color: var(--color-text-secondary); }
@@ -36,7 +40,10 @@
 .spin { animation: spin 1s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 
-.confirm-card { padding: 14px 16px; border-left: 3px solid var(--color-primary); }
+.confirm-card { flex-shrink: 0; padding: 14px 16px; border-left: 3px solid var(--color-primary); }
+.confirm-card details { margin: 0 0 10px; font-size: 11px; color: var(--color-text); }
+.confirm-card summary { cursor: pointer; color: var(--color-primary); }
+.confirm-card ol { max-height: 180px; overflow-y: auto; margin: 8px 0 0; padding-left: 20px; line-height: 1.6; }
 .confirm-card h4 { margin: 0 0 6px; font-size: 12px; color: var(--color-text); }
 .confirm-card p { margin: 0 0 10px; font-size: 11px; color: var(--color-text-secondary); }
 

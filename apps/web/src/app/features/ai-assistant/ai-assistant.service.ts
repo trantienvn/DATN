@@ -1,6 +1,6 @@
 import { inject, Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { EMPTY, expand, map, Observable, reduce } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { SessionService } from '../../core/auth/session.service';
 
@@ -26,6 +26,23 @@ export interface ToolLogItem {
   createdAt: string;
 }
 
+export interface ExamDetail {
+  classroomId: string;
+  title: string;
+  durationMinutes: number;
+  status: 'DRAFT' | 'PENDING_CONFIRM' | 'CONFIRMED';
+  questions: { id: string; content: string }[];
+}
+
+export interface AssignmentDetail {
+  id: string;
+  title: string;
+  openAt: string;
+  closeAt: string;
+  status: 'PENDING_CONFIRM' | 'ACTIVE' | 'CLOSED';
+  questionCount: number;
+}
+
 export type SseEvent =
   | { event: 'text_delta'; data: { delta: string } }
   | { event: 'tool_start'; data: { tool: string } }
@@ -48,8 +65,30 @@ export class AiAssistantService {
     return this.http.post<{ data: AgentSession }>(`${this.baseUrl}/agent/sessions`, { title });
   }
 
+  /** API phân trang từ tin cũ nhất, nên phải tải đủ các trang để không mất phần mới nhất. */
   listMessages(sessionId: string): Observable<{ data: AgentMessage[] }> {
-    return this.http.get<{ data: AgentMessage[] }>(`${this.baseUrl}/agent/sessions/${sessionId}/messages`);
+    const page = (number: number) =>
+      this.http.get<{ data: AgentMessage[]; meta: { page: number; limit: number; total: number } }>(
+        `${this.baseUrl}/agent/sessions/${sessionId}/messages`,
+        { params: { page: number, limit: 100 } },
+      );
+    return page(1).pipe(
+      expand(({ meta }) => (meta.page * meta.limit < meta.total ? page(meta.page + 1) : EMPTY)),
+      reduce((all: AgentMessage[], { data }) => [...all, ...data], []),
+      map((data) => ({ data })),
+    );
+  }
+
+  getExam(examId: string): Observable<{ data: ExamDetail }> {
+    return this.http.get<{ data: ExamDetail }>(`${this.baseUrl}/exams/${examId}`);
+  }
+
+  listAssignments(classroomId: string): Observable<{ data: AssignmentDetail[] }> {
+    return this.http.get<{ data: AssignmentDetail[] }>(`${this.baseUrl}/assignments`, { params: { classroomId } });
+  }
+
+  getClassroom(classroomId: string): Observable<{ data: { name: string } }> {
+    return this.http.get<{ data: { name: string } }>(`${this.baseUrl}/classrooms/${classroomId}`);
   }
 
   listToolLogs(): Observable<{ data: ToolLogItem[] }> {

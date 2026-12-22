@@ -163,6 +163,7 @@ export class RealAssignmentToolService implements AssignmentToolService {
     });
     return {
       assignmentId: assignment.id,
+      classroomId: exam.classroomId,
       status: assignment.status,
     };
   }

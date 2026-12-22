@@ -86,12 +86,13 @@ describe('AI agent prototype', () => {
     const { agent, logger } = makeAgent([
       { toolCalls: [FakeLlmClient.toolCall('search_question_bank', { classroomId: CLASSROOM_A_ID })] },
       { toolCalls: [FakeLlmClient.toolCall('search_question_bank', { classroomId: CLASSROOM_A_ID })] },
+      { toolCalls: [FakeLlmClient.toolCall('search_question_bank', { classroomId: CLASSROOM_A_ID })] },
     ]);
 
     const result = await agent.run({ userId: FAKE_TEACHER_ID, prompt: 'Tìm câu hỏi' });
 
-    expect(result.text).toContain('sau 2 lần thử');
-    expect(logger.entries()).toHaveLength(2);
+    expect(result.text).toContain('sau 2 lần sửa');
+    expect(logger.entries()).toHaveLength(3);
   });
 
   it('denies another teacher classroom without leaking data', async () => {
