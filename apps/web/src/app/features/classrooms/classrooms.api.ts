@@ -55,6 +55,7 @@ export class ClassroomsApi {
   }
 
   createQuestion(input: unknown) { return this.http.post<ApiData<Question>>(`${environment.apiBaseUrl}/questions`, input); }
+  question(id: string) { return this.http.get<ApiData<Question>>(`${environment.apiBaseUrl}/questions/${id}`); }
   updateQuestion(id: string, input: unknown) { return this.http.patch<ApiData<Question>>(`${environment.apiBaseUrl}/questions/${id}`, input); }
   deleteQuestion(id: string) { return this.http.delete<ApiData<{ ok: true }>>(`${environment.apiBaseUrl}/questions/${id}`); }
   approveQuestion(id: string) { return this.http.post<ApiData<Question>>(`${environment.apiBaseUrl}/questions/${id}/approve`, {}); }

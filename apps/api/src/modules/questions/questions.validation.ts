@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { DifficultySchema, QuestionOptionInputSchema, QuestionSourceSchema, QuestionStatusSchema, QuestionTypeSchema, validateQuestionOptions } from '@aoe/validation';
+import { DifficultySchema, QuestionOptionInputSchema, QuestionSourceSchema, QuestionStatusSchema, QuestionTypeSchema, validateQuestionOptions } from '@icourses/validation';
 
 export const createQuestionSchema = z.object({
   classroomId: z.string().uuid(),

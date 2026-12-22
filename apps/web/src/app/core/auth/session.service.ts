@@ -6,7 +6,7 @@ import { map, Observable, tap } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import type { ApiResponse, LoginResponse, PublicUser, UserRole } from './auth.models';
 
-const TOKEN_KEY = 'aoe.accessToken';
+const TOKEN_KEY = 'icourses.accessToken';
 
 @Injectable({ providedIn: 'root' })
 export class SessionService {
@@ -56,8 +56,8 @@ export class SessionService {
   navigateByRole(role: UserRole): void {
     const destination = {
       ADMIN: '/admin',
-      TEACHER: '/teacher/classrooms',
-      STUDENT: '/student/classrooms',
+      TEACHER: '/teacher',
+      STUDENT: '/student',
     }[role];
     void this.router.navigate([destination]);
   }

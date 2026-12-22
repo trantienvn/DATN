@@ -24,6 +24,11 @@ export interface EnrolledStudent {
   joinedAt: string;
 }
 
+/** HttpErrorResponse: thân phản hồi của API là { error: { code, message } }. */
 export interface ApiErrorResponse {
-  error?: { code?: string; message?: string };
+  error?: { error?: { code?: string; message?: string } };
+}
+
+export function apiErrorCode(error: unknown): string {
+  return (error as ApiErrorResponse | undefined)?.error?.error?.code ?? '';
 }

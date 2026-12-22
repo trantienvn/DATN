@@ -1,18 +1,20 @@
 import { Prisma, type QuestionType } from '@prisma/client';
-import { validateQuestionOptions } from '@aoe/validation';
+import { validateQuestionOptions } from '@icourses/validation';
 import { AppError } from '../../lib/errors.js';
 import { classroomsRepository } from '../classrooms/classrooms.repository.js';
 import { questionsRepository, type QuestionsRepository } from './questions.repository.js';
 import type { CreateQuestionInput, QuestionListQuery, UpdateQuestionInput } from './questions.validation.js';
 
 export class QuestionsService {
-  async create(userId: string, input: CreateQuestionInput) {
+  // documentId chỉ đến từ Agent (generate_questions), API công khai không nhận trường này.
+  async create(userId: string, input: CreateQuestionInput & { documentId?: string }) {
     await this.assertOwner(input.classroomId, userId);
     await this.assertChapter(input.classroomId, input.chapterId);
     const status = input.source === 'AI' ? 'DRAFT' : input.status ?? 'APPROVED';
     return questionsRepository.create({
       classroom: { connect: { id: input.classroomId } }, owner: { connect: { id: userId } },
       ...(input.chapterId ? { chapter: { connect: { id: input.chapterId } } } : {}),
+      ...(input.documentId ? { document: { connect: { id: input.documentId, classroomId: input.classroomId } } } : {}),
       content: input.content, explanation: input.explanation ?? undefined, type: input.type, difficulty: input.difficulty, status, source: input.source,
       options: { create: input.options.map((option, orderIndex) => ({ ...option, orderIndex })) },
     });

@@ -25,7 +25,7 @@ export function errorHandler(
   }
 
   if (err instanceof multer.MulterError) {
-    res.status(422).json({ error: { code: 'UNPROCESSABLE_ENTITY', message: err.code === 'LIMIT_FILE_SIZE' ? 'Document exceeds the 10 MB limit' : err.message } });
+    res.status(422).json({ error: { code: 'UNPROCESSABLE_ENTITY', message: err.message } });
     return;
   }
 

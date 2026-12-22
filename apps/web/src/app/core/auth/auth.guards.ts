@@ -34,7 +34,7 @@ export const roleGuard: CanActivateFn = (route) => {
           return true;
         }
         return router.createUrlTree([
-          { ADMIN: '/admin', TEACHER: '/teacher/classrooms', STUDENT: '/student/classrooms' }[loadedUser.role],
+          { ADMIN: '/admin', TEACHER: '/teacher', STUDENT: '/student' }[loadedUser.role],
         ]);
       }),
     );

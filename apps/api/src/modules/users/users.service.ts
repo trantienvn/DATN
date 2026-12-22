@@ -1,4 +1,4 @@
-import type { CreateUserBody, UpdateUserBody } from '@aoe/validation';
+import type { CreateUserBody, UpdateUserBody } from '@icourses/validation';
 import { Prisma } from '@prisma/client';
 import { AppError } from '../../lib/errors.js';
 import { hashPassword } from '../../lib/password.js';

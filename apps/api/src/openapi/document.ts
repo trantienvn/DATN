@@ -11,7 +11,7 @@ import {
   LoginBodySchema,
   UpdateUserBodySchema,
   UserPublicSchema,
-} from '@aoe/validation';
+} from '@icourses/validation';
 import {
   classroomIdParamsSchema,
   createChapterSchema,

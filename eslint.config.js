@@ -23,4 +23,20 @@ export default tseslint.config(
       ],
     },
   },
+  {
+    files: ['apps/api/src/ai-agent/tools/**/*.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: ['@prisma/client', '**/prisma*', '**/database/*'],
+              message: 'Tools in ai-agent/tools must call domain services only, not Prisma.',
+            },
+          ],
+        },
+      ],
+    },
+  },
 );

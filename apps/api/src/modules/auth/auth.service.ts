@@ -1,4 +1,4 @@
-import type { ChangePasswordBody, LoginBody } from '@aoe/validation';
+import type { ChangePasswordBody, LoginBody } from '@icourses/validation';
 import { env } from '../../config/env.js';
 import { AppError } from '../../lib/errors.js';
 import { signAccessToken } from '../../lib/jwt.js';

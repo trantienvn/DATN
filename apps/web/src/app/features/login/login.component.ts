@@ -10,7 +10,7 @@ import { SessionService } from '../../core/auth/session.service';
   template: `
     <main class="page">
       <section class="card">
-        <div class="brand-mark">T</div>
+        <img class="brand-logo" src="/logo.svg" alt="Trắc Nghiệm" />
         <p class="eyebrow">NỀN TẢNG HỌC TẬP SỐ</p>
         <h1>Chào mừng trở lại</h1>
         <p class="subtitle">Đăng nhập để tiếp tục đến không gian học tập của bạn.</p>
@@ -51,16 +51,6 @@ import { SessionService } from '../../core/auth/session.service';
           </button>
         </form>
 
-        <div class="divider"><span>THÔNG TIN ĐĂNG NHẬP DEMO</span></div>
-        <div class="demo-account">
-          <span>Quản trị viên</span><code>admin&#64;aoe.local / Admin123!</code>
-        </div>
-        <div class="demo-account">
-          <span>Giảng viên</span><code>teacher&#64;aoe.local / Teacher123!</code>
-        </div>
-        <div class="demo-account">
-          <span>Học sinh</span><code>student1&#64;aoe.local / Student123!</code>
-        </div>
       </section>
       <footer>© 2026 Hệ thống thi trực tuyến · Học tập thông minh hơn mỗi ngày</footer>
     </main>
@@ -70,6 +60,7 @@ import { SessionService } from '../../core/auth/session.service';
       :host { display: block; min-height: 100vh; }
       .page { min-height: 100vh; display: grid; place-items: center; padding: 40px 20px 24px; background: radial-gradient(ellipse at 18% 15%, #e6eeff 0, transparent 34%), radial-gradient(ellipse at 90% 85%, #e0f4f1 0, transparent 32%), #f5f7fb; }
       .card { width: min(100%, 448px); padding: 40px 42px 32px; border: 1px solid #e6eaf2; border-radius: 18px; background: rgba(255,255,255,.96); box-shadow: 0 24px 70px rgba(33,55,92,.10); }
+      .brand-logo { display: block; height: 48px; width: auto; max-width: 200px; margin-bottom: 4px; }
       .brand-mark { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 13px; background: #3158d5; color: white; font-weight: 700; font-size: 21px; box-shadow: 0 8px 18px #3158d544; }
       .eyebrow { margin: 28px 0 9px; color: #4c68c5; font-size: 10px; font-weight: 700; letter-spacing: .16em; }
       h1 { margin: 0; color: #172b4d; font-size: 25px; letter-spacing: -.04em; }
@@ -85,13 +76,8 @@ import { SessionService } from '../../core/auth/session.service';
       button:disabled { cursor: not-allowed; opacity: .6; }
       button span { font-size: 18px; }
       .error { margin: 12px 0 0; color: #c24149; font-size: 12px; }
-      .divider { display: flex; align-items: center; gap: 12px; margin: 26px 0 15px; color: #9aa5b5; font-size: 9px; font-weight: 600; letter-spacing: .1em; white-space: nowrap; }
-      .divider::before, .divider::after { height: 1px; flex: 1; background: #edf0f5; content: ''; }
-      .demo-account { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 0; border-bottom: 1px solid #f0f2f6; color: #65738a; font-size: 10px; }
-      .demo-account:last-child { border: 0; }
-      code { color: #455778; font-family: inherit; font-size: 10px; }
       footer { margin-top: 23px; color: #98a3b5; font-size: 10px; text-align: center; }
-      @media (max-width: 500px) { .card { padding: 32px 24px 25px; } .demo-account { align-items: flex-start; flex-direction: column; } }
+      @media (max-width: 500px) { .card { padding: 32px 24px 25px; } }
     `,
   ],
 })

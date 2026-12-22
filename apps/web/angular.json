@@ -3,7 +3,7 @@
   "version": 1,
   "newProjectRoot": "projects",
   "projects": {
-    "aoe-web": {
+    "icourses-web": {
       "projectType": "application",
       "root": "",
       "sourceRoot": "src",
@@ -15,10 +15,19 @@
             "browser": "src/main.ts",
             "index": "src/index.html",
             "tsConfig": "tsconfig.app.json",
+            "assets": [{ "glob": "**/*", "input": "public" }],
             "styles": ["src/styles.css"]
           },
           "configurations": {
             "production": {
+              "fileReplacements": [
+                { "replace": "src/environments/environment.ts", "with": "src/environments/environment.prod.ts" }
+              ],
+              "optimization": {
+                "scripts": true,
+                "styles": { "minify": true, "inlineCritical": false },
+                "fonts": false
+              },
               "budgets": [
                 { "type": "initial", "maximumWarning": "750kb", "maximumError": "1mb" },
                 { "type": "anyComponentStyle", "maximumWarning": "8kb", "maximumError": "10kb" }
@@ -36,8 +45,8 @@
         "serve": {
           "builder": "@angular/build:dev-server",
           "configurations": {
-            "production": { "buildTarget": "aoe-web:build:production" },
-            "development": { "buildTarget": "aoe-web:build:development" }
+            "production": { "buildTarget": "icourses-web:build:production" },
+            "development": { "buildTarget": "icourses-web:build:development" }
           },
           "defaultConfiguration": "development"
         }
